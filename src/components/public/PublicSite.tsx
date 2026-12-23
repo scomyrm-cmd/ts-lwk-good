@@ -82,9 +82,9 @@ function A({
 }
 const heroCopy = {
   fr: {
-    line: "Un collège.",
-    accent: "Mille possibles.",
-    intro: "Apprendre. Créer. Partager.",
+    line: "Collège Anwal",
+    accent: "Khénifra.",
+    intro: "La vie du collège, au quotidien.",
     caption: "La vie du collège, à portée de main.",
     explore: "Un espace pour chaque envie.",
     spaces: "VOTRE COLLÈGE, CONNECTÉ",
@@ -96,9 +96,9 @@ const heroCopy = {
       "Des idées aux projets, trouvez votre place dans la vie du collège.",
   },
   en: {
-    line: "One school.",
-    accent: "So many possibilities.",
-    intro: "Learn. Create. Share.",
+    line: "Anwal School",
+    accent: "Khénifra.",
+    intro: "A closer look at school life.",
     caption: "School life, a little closer.",
     explore: "A space for every interest.",
     spaces: "YOUR SCHOOL, CONNECTED",
@@ -110,9 +110,9 @@ const heroCopy = {
       "From ideas to projects, find your place in our school community.",
   },
   ar: {
-    line: "نتعلم معاً.",
-    accent: "نصنع الغد.",
-    intro: "نتعلم. نبدع. نتشارك.",
+    line: "إعدادية أنوال",
+    accent: "خنيفرة.",
+    intro: "من الحياة اليومية للمؤسسة.",
     caption: "حياة المؤسسة، أقرب إليك.",
     explore: "فضاء لكل اهتمام.",
     spaces: "مؤسستك، متصلة",
@@ -801,6 +801,12 @@ export function PublicSite() {
           <p className="anwal-hero-footnote">
             <span className="anwal-tiny-mark" /> {hero.intro}
           </p>
+          {site.settings.heroImage && (
+            <figure className="anwal-mobile-hero-photo">
+              <img src={site.settings.heroImage} alt={tr(site.settings.heroAlt)} />
+              <figcaption>{site.settings.heroCredit}</figcaption>
+            </figure>
+          )}
         </Reveal>
         <Reveal className="anwal-hero-stage" delay={0.07}>
           <div className="stage-halo" aria-hidden="true" />
@@ -872,14 +878,19 @@ export function PublicSite() {
           <span className="stage-caption">ANWAL · {hero.intro}</span>
         </Reveal>
       </section>
+      <div className="anwal-mobile-directory-label" aria-hidden="true">
+        <span>01 / {t.more}</span>
+        <span>ANWAL</span>
+      </div>
       <div className="anwal-topic-bar">
         {[
           { to: "/school-life", label: t["school-life"], icon: GraduationCap },
           { to: "/journal", label: t.journal, icon: Newspaper },
           { to: "/media", label: t.media, icon: Play },
           { to: "/resources", label: t.resources, icon: BookOpen },
-        ].map(({ to, label, icon: Icon }) => (
+        ].map(({ to, label, icon: Icon }, index) => (
           <A key={to} to={to}>
+            <span className="anwal-topic-index">0{index + 1}</span>
             <Icon size={19} strokeWidth={1.6} />
             <span>{label}</span>
             <ArrowUpRight size={15} />
@@ -1128,18 +1139,20 @@ export function PublicSite() {
           </A>
           <div className="anwal-masthead-end">
             <span className="anwal-motto">{tr(site.settings.slogan)}</span>
-            <a href="/login" className="anwal-campus-link">
-              {t.campus}
+            <a href="/login" className="anwal-campus-link" aria-label={t.campus}>
+              <span className="anwal-campus-full">{t.campus}</span>
+              <span className="anwal-campus-short">{t.login}</span>
               <ArrowUpRight size={17} />
             </a>
             <button
-              aria-label={t.menu}
+              aria-label={menu ? t.close : t.menu}
               aria-expanded={menu}
               aria-controls="public-navigation"
               className="anwal-menu"
               onClick={() => setMenu(!menu)}
             >
-              {menu ? <X /> : <Menu />}
+              {menu ? <X size={20} /> : <Menu size={20} />}
+              <span className="anwal-menu-label">{menu ? t.close : t.menu}</span>
             </button>
           </div>
         </div>
@@ -1192,6 +1205,10 @@ export function PublicSite() {
               </A>
             ),
           )}
+          <div className="anwal-nav-actions">
+            <a href="/student">{t.student}<ArrowUpRight size={17} /></a>
+            <a href="/admin/login">{t.admin}<ArrowUpRight size={17} /></a>
+          </div>
         </nav>
       </header>
       <main id="public-main" tabIndex={-1} className="anwal-main">
@@ -1285,6 +1302,7 @@ export function PublicSite() {
         whileTap={{ scale: 0.96 }}
         className="anwal-ai-toggle"
         onClick={() => setChat(!chat)}
+        aria-label={t.aiTitle}
         aria-expanded={chat}
         aria-controls="public-chat"
       >

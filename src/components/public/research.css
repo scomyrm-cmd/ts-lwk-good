@@ -980,6 +980,26 @@
     min-width: 0;
   }
 }
+@media (max-width: 52rem) {
+  .anwal-site .achievement-entry { display: block; border-bottom: 1px solid var(--line); }
+  .anwal-site .achievement-year { display: block; padding: 1rem 0 .35rem; color: var(--accent); font-size: .7rem; font-weight: 700; }
+  .anwal-site .achievement-year::after,.anwal-site .timeline-node { display: none; }
+  .anwal-site .achievement-card { margin: 0; padding: 0 0 1.25rem; border: 0; border-radius: 0; background: transparent; }
+  .anwal-site .achievement-card h3 { font-size: 1.1rem; line-height: 1.4; }
+  .anwal-site .achievement-card > p { font-size: .78rem; line-height: 1.6; }
+  .anwal-site .achievement-meta { margin-bottom: .55rem; }
+  .anwal-site .achievement-bottom { margin-top: .7rem; }
+  .anwal-site .gallery-preview { grid-template-columns: repeat(2,minmax(0,1fr)); gap: .75rem; }
+  .anwal-site .gallery-preview .research-gallery-card:nth-child(n+3) { display: none; }
+  .anwal-site .research-gallery-card { border-radius: .25rem; }
+  .anwal-site .gallery-preview .gallery-card-body { padding: .8rem; }
+  .anwal-site .gallery-preview .gallery-card-body h3 { font-size: .86rem; line-height: 1.35; }
+  .anwal-site .gallery-preview .gallery-card-body > p,.anwal-site .gallery-preview .gallery-card-bottom { display: none; }
+  .anwal-site .gallery-preview .research-artwork { aspect-ratio: 4/3; }
+  .anwal-site .research-gallery-filters { gap: .65rem; margin-bottom: 1.25rem; }
+  .anwal-site .research-gallery-filters select { border-radius: .25rem; }
+  .anwal-site .research-filter-chips button { border-radius: .25rem; }
+}
 @media (prefers-reduced-motion: reduce) {
   .gallery-open:hover .research-artwork {
     transform: none;

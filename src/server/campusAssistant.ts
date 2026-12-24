@@ -66,22 +66,26 @@ const schoolLabels = {
     rate: 'Attendance rate', noRate: 'No marked days', latest: 'Latest recorded absences', none: 'None recorded', guardian: 'Guardian contact',
     clarify: 'Which student do you mean? Use the full name or student number so I can check the correct record.',
     ambiguous: 'I found multiple matches. Please give me the student number.',
-    unavailable: 'These figures are from the school record. The AI explanation is temporarily unavailable.', },
+    unavailable: 'These figures are from the school record. The AI explanation is temporarily unavailable.',
+    invalidDraft: 'I could not prepare a safe edit draft. No school records were changed. Please state the change again with the exact student and fields.', },
   fr: { className: 'Classe', marked: 'Présences enregistrées', present: 'présences', late: 'retards', absent: 'absences', excused: 'absences justifiées',
     rate: 'Taux de présence', noRate: 'Aucune journée renseignée', latest: 'Dernières absences enregistrées', none: 'Aucune', guardian: 'Contact du responsable',
     clarify: 'De quel élève s’agit-il ? Indiquez son nom complet ou son identifiant pour que je vérifie le bon dossier.',
     ambiguous: 'Plusieurs élèves correspondent. Indiquez le numéro de l’élève.',
-    unavailable: 'Ces chiffres proviennent du dossier scolaire. L’explication de l’IA est temporairement indisponible.', },
+    unavailable: 'Ces chiffres proviennent du dossier scolaire. L’explication de l’IA est temporairement indisponible.',
+    invalidDraft: 'Je n’ai pas pu préparer une modification fiable. Aucun dossier n’a été changé. Précisez l’élève et les champs à modifier.', },
   ar: { className: 'القسم', marked: 'سجلات الحضور', present: 'حضور', late: 'تأخر', absent: 'غياب', excused: 'غياب مبرر',
     rate: 'نسبة الحضور', noRate: 'لا توجد أيام مسجلة', latest: 'آخر الغيابات المسجلة', none: 'لا يوجد', guardian: 'جهة اتصال ولي الأمر',
     clarify: 'أي طالب تقصد؟ اكتب اسمه الكامل أو رقمه للتحقق من السجل الصحيح.',
     ambiguous: 'وجدت أكثر من طالب مطابق. يرجى تحديد رقم الطالب.',
-    unavailable: 'هذه الأرقام من سجل المدرسة. شرح المساعد غير متاح مؤقتاً.', },
+    unavailable: 'هذه الأرقام من سجل المدرسة. شرح المساعد غير متاح مؤقتاً.',
+    invalidDraft: 'لم أتمكن من إعداد تعديل آمن. لم تتغير أي سجلات. حدد التلميذ والبيانات المراد تعديلها.', },
   darija: { className: 'القسم', marked: 'أيام تسجّل فيها الحضور', present: 'حضور', late: 'تأخر', absent: 'غياب', excused: 'غياب مبرر',
     rate: 'نسبة الحضور', noRate: 'ما كايناش أيام مسجلة', latest: 'آخر الغيابات اللي تسجلو', none: 'ما تسجّل والو', guardian: 'تواصل ولي الأمر',
     clarify: 'شكون التلميذ اللي كتقصد؟ عطيني السمية كاملة ولا الرقم ديالو باش نقلب فالسجل الصحيح.',
     ambiguous: 'لقيت كثر من تلميذ بنفس المواصفات. عطيني الرقم ديالو عفاك.',
-    unavailable: 'هاد الأرقام من سجل المدرسة. الشرح ديال المساعد ما متوفرش دابا.', },
+    unavailable: 'هاد الأرقام من سجل المدرسة. الشرح ديال المساعد ما متوفرش دابا.',
+    invalidDraft: 'ما قدرتش نوجد تعديل مضمون. ما تبدل حتى سجل. عاود حدد التلميذ وشنو بغيتي تبدل.', },
 } satisfies Record<DetectedLanguage, Record<string, string>>;
 
 function exactStudentFacts(student: Student, stats: ReturnType<typeof attendanceFacts>, lang: DetectedLanguage, query: string) {
@@ -204,6 +208,8 @@ function providerFailure(error: unknown) {
   if (status === 429) return 'rate_limited';
   if (status === 403) return 'access_denied';
   if (status === 400) return 'invalid_request';
+  if (error instanceof SyntaxError) return 'invalid_response';
+  if (error instanceof Error && /Incomplete AI response|Empty AI response/.test(message)) return 'incomplete_response';
   if (error instanceof Error && /timeout|timed out|abort/i.test(error.name + ' ' + message)) return 'timeout';
   return status ?? 'provider_error';
 }
@@ -235,7 +241,10 @@ export async function answerAssistant(req: VercelRequest, res: VercelResponse, d
     const key = process.env.GEMINI_API_KEY;
     if (!key) throw new HttpError(503, 'Campus AI provider is not configured');
     try {
-      const ai = new GoogleGenAI({ apiKey: key, httpOptions: { retryOptions: { attempts: 1 } } });
+      const ai = new GoogleGenAI({ apiKey: key, httpOptions: { retryOptions: {
+        attempts: 3, initialDelay: 0.5, maxDelay: 2, jitter: 0.2,
+        httpStatusCodes: [408, 429, 500, 502, 503, 504],
+      } } });
       const deadline = AbortSignal.timeout(42_000);
       const generate = (modelName: string, useSchema: boolean) => ai.models.generateContent({
         model: modelName,
@@ -274,17 +283,37 @@ export async function answerAssistant(req: VercelRequest, res: VercelResponse, d
           return generate(modelName, false);
         }
       };
-      let result;
+      let result: Awaited<ReturnType<typeof generate>>;
       try { result = await generateCompatible(model); }
       catch (error) {
         if (providerStatus(error) !== 404 || model === DEFAULT_GEMINI_MODEL) throw error;
         model = DEFAULT_GEMINI_MODEL;
         result = await generateCompatible(model);
       }
-      if (result.candidates?.[0]?.finishReason && result.candidates[0].finishReason !== 'STOP') throw new Error('Incomplete AI response');
-      const output = object(JSON.parse(result.text || '{}'));
-      responseText = field(output.text, 12000, true);
-      proposal = makeProposal(db, output);
+      const decode = (answer: typeof result) => {
+        if (answer.candidates?.[0]?.finishReason && answer.candidates[0].finishReason !== 'STOP') throw new Error('Incomplete AI response');
+        if (!answer.text?.trim()) throw new Error('Empty AI response');
+        const parsed = object(JSON.parse(answer.text));
+        const text = field(parsed.text, 12000, true);
+        return { parsed, text };
+      };
+      let decoded;
+      try { decoded = decode(result); }
+      catch (error) {
+        // A complete but malformed structured reply can often be repaired by JSON mode.
+        // Do not retry a safety block or a truncated response with the same context.
+        if (result.candidates?.[0]?.finishReason && result.candidates[0].finishReason !== 'STOP') throw error;
+        result = await generate(model, false);
+        decoded = decode(result);
+      }
+      responseText = decoded.text;
+      try { proposal = makeProposal(db, decoded.parsed); }
+      catch {
+        // Never present an unvalidated change as ready to apply.
+        proposal = undefined;
+        responseText = schoolLabels[prepared.language].invalidDraft;
+        console.warn('Campus AI returned an invalid edit proposal');
+      }
       if (responseText) {
         source = 'gemini-api';
       } else {

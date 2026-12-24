@@ -59,6 +59,7 @@ const mock = {
     if (args.model === 'retired-fixture-model') throw Object.assign(new Error('Fixture model not found'), { status: 404 });
     if (JSON.stringify(args.contents).includes('Fixture invalid API key')) throw Object.assign(new Error('API key not valid. Please pass a valid API key.'), { status: 400 });
     if (JSON.stringify(args.contents).includes('Fixture rejected schema') && args.config.responseJsonSchema) throw Object.assign(new Error('Invalid JSON schema'), { status: 400 });
+    if (JSON.stringify(args.contents).includes('Fixture malformed JSON') && args.config.responseJsonSchema) return { text: '{bad json', candidates: [{ finishReason: 'STOP' }] };
     if (JSON.stringify(args.contents).includes('Fixture timeout')) throw new DOMException('Request timed out', 'TimeoutError');
     if (providerOverride !== undefined) return { text: JSON.stringify(providerOverride), candidates: [{ finishReason: 'STOP' }] };
     const instruction = args.config.systemInstruction;
@@ -268,6 +269,21 @@ test('server roles, private persistence, controlled catalog, export, AI, and rot
   assert.equal(invalidKey.code, 502);
   assert.match(invalidKey.data.error, /update GEMINI_API_KEY/);
   assert.equal(providerRequests.length, 5, 'an invalid key must not trigger a schema retry');
+  providerRequests = [];
+  const repaired = await api('campus-ai', 'POST', {
+    conversationId: 'fixture-malformed-json', prompt: 'Fixture malformed JSON. Tell me about the school.',
+  }, admin);
+  assert.equal(repaired.code, 200);
+  assert.equal(repaired.data.source, 'gemini-api');
+  assert.equal(providerRequests.length, 3, 'a malformed structured reply retries once without the schema after model fallback');
+  assert.equal(providerRequests[2].config.responseJsonSchema, undefined);
+
+  providerOverride = { text: 'Changes are ready.', studentChanges: [{ targetId: student.id, fields: { role: 'admin' } }], attendanceChanges: [] };
+  const unsafeDraft = await api('campus-ai', 'POST', { conversationId: 'fixture-unsafe-draft', prompt: 'Change student STU-42.' }, admin);
+  assert.equal(unsafeDraft.code, 200);
+  assert.equal(unsafeDraft.data.proposal, undefined);
+  assert.match(unsafeDraft.data.text, /No school records were changed/);
+  providerOverride = undefined;
 
   // Photo/AI write boundaries: these calls use synthetic records and mocked private storage only.
   for (const route of ['admin/ai/scan', 'admin/ai/preview', 'admin/ai/apply']) {

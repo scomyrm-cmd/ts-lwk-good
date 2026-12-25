@@ -27,6 +27,7 @@ import {
   type ContentItem,
   type ResearchCategory,
 } from "../../types/cms";
+import { albumPhotos, previewFor } from "../../content/researchVisuals";
 import "./research.css";
 
 type Lang = "fr" | "ar" | "en";
@@ -37,7 +38,7 @@ export const researchLabels = {
       "Des parcours, des résultats et leurs sources. Chaque distinction garde son niveau et sa portée.",
     gallery: "La vie d’Anwal, en images",
     galleryIntro:
-      "Des collections documentées, ouvertes sur les galeries de leurs éditeurs.",
+      "Des moments documentés de la vie du collège, avec leurs sources et crédits.",
     sources: "Sources & médias",
     sourcesIntro:
       "Le registre de recherche : liens originaux, dates, crédits et décisions de publication.",
@@ -52,7 +53,7 @@ export const researchLabels = {
     school: "Vie scolaire & formation",
     openGallery: "Ouvrir la galerie originale",
     externalPhotos:
-      "Les photos de presse s’ouvrent sur le site de leur éditeur, avec leurs crédits.",
+      "Aperçus chargés depuis les éditeurs de presse, avec crédit et lien vers chaque article original.",
     pressGallery: "Galerie de presse",
     shared: "Événement partagé",
     sharedNote:
@@ -127,7 +128,7 @@ export const researchLabels = {
     achievementsIntro:
       "مسارات ونتائج موثقة بمصادرها، مع الحفاظ على مستوى كل تميز ودلالته.",
     gallery: "حياة أنوال بالصور",
-    galleryIntro: "مجموعات موثقة تقود إلى معارض الصور لدى ناشريها.",
+    galleryIntro: "لحظات موثقة من حياة المؤسسة مع المصادر ونسب الصور لأصحابها.",
     sources: "المصادر والوسائط",
     sourcesIntro: "سجل البحث: الروابط الأصلية والتواريخ والحقوق وقرارات النشر.",
     all: "الكل",
@@ -141,7 +142,7 @@ export const researchLabels = {
     school: "الحياة المدرسية والتكوين",
     openGallery: "افتح المعرض الأصلي",
     externalPhotos:
-      "تفتح الصور الصحفية في موقع ناشرها مع الحفاظ على نسبتها إليه.",
+      "تُعرض معاينات الصور من مواقع ناشريها مع نسبتها إليهم وروابط المقالات الأصلية.",
     pressGallery: "معرض صحفي",
     shared: "حدث مشترك",
     sharedNote:
@@ -217,7 +218,7 @@ export const researchLabels = {
       "Journeys and results, with their sources. Every distinction keeps its level and its meaning.",
     gallery: "Anwal life, in pictures",
     galleryIntro:
-      "Documented collections leading to their publishers’ original galleries.",
+      "Documented moments from school life, with their sources and credits.",
     sources: "Sources & media",
     sourcesIntro:
       "The research register: original links, dates, credits and publication decisions.",
@@ -232,7 +233,7 @@ export const researchLabels = {
     school: "School life & teacher development",
     openGallery: "Open original gallery",
     externalPhotos:
-      "Press photographs open on their publisher’s website, with their credits.",
+      "Previews load from press publishers, with credits and links to the original articles.",
     pressGallery: "Press gallery",
     shared: "Shared event",
     sharedNote:
@@ -338,16 +339,17 @@ export function ContentArtwork({
 }) {
   const [failed, setFailed] = useState(false);
   const category = item.research?.categoryKey || "school";
-  const Icon = item.kind === "video" ? Play : categoryIcons[category];
-  useEffect(() => setFailed(false), [item.cover]);
+  const Icon = item.kind === "video" ? Play : item.kind === "resource" ? FileText : categoryIcons[category];
+  const preview = previewFor(item);
+  useEffect(() => setFailed(false), [preview?.url]);
   return (
     <div className={`research-artwork artwork-${category} ${className}`}>
-      {item.cover && !failed ? (
+      {preview && !failed ? (
         <img
-          src={item.cover}
+          src={preview.url}
           width={1200}
           height={800}
-          alt={localText(item.alt, language)}
+          alt={localText(preview.alt, language)}
           loading="lazy"
           decoding="async"
           onError={() => setFailed(true)}
@@ -628,9 +630,20 @@ export function GalleryBrowser({
       shown.flatMap((item) => {
         const photos =
           item.kind === "album"
-            ? items.filter(
+            ? [
+                ...items.filter(
                 (i) => i.kind === "photo" && i.albumId === item.id && i.cover,
-              )
+                ),
+                ...albumPhotos(item).filter(
+                  (preview) =>
+                    !items.some(
+                      (i) =>
+                        i.kind === "photo" &&
+                        i.albumId === item.id &&
+                        i.cover === preview.cover,
+                    ),
+                ),
+              ]
             : [];
         return photos.length ? photos : [item];
       }),
@@ -791,8 +804,11 @@ export function GalleryBrowser({
               </button>
             </header>
             <div className="gallery-dialog-stage">
-              {current.cover ? (
-                <GalleryPhoto item={current} language={language} />
+              {previewFor(current) ? (
+                <GalleryPhoto
+                  item={{ ...current, cover: previewFor(current)!.url }}
+                  language={language}
+                />
               ) : (
                 <div className="gallery-external-preview">
                   <Camera size={44} strokeWidth={1.2} />

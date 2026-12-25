@@ -5,6 +5,7 @@ import {
   BookOpen,
   CalendarDays,
   ChevronDown,
+  FileText,
   GraduationCap,
   Leaf,
   Menu,
@@ -30,6 +31,7 @@ import {
   type PublicSite as SiteData,
 } from "../../types/cms";
 import { copyFor } from "./copy";
+import { albumPhotos, previewFor } from "../../content/researchVisuals";
 import {
   AchievementsTimeline,
   ContentArtwork,
@@ -290,8 +292,8 @@ export function PublicSite() {
       />
     ) : (
       <div className={"anwal-placeholder " + cls}>
-        <Newspaper size={34} />
-        <span>ANWAL MEDIA</span>
+        {item.kind === "resource" ? <FileText size={34} /> : <Newspaper size={34} />}
+        <span>{item.kind === "resource" ? "ANWAL · DOCUMENT" : "ANWAL · JOURNAL"}</span>
       </div>
     );
   const cards = (items: ContentItem[]) =>
@@ -615,17 +617,7 @@ export function PublicSite() {
             </A>
           </p>
         )}
-        {section === "about" && (
-          <div className="anwal-about-note">
-            <GraduationCap size={36} />
-            <h2>{tr(site.settings.title)} · Khénifra</h2>
-            <p>{tr(site.settings.introduction)}</p>
-            <A to="/virtual-tour">
-              {t["virtual-tour"]}
-              <ArrowUpRight size={18} />
-            </A>
-          </div>
-        )}
+        {section === "about" && identitySection()}
       </>
     );
   };
@@ -663,18 +655,18 @@ export function PublicSite() {
             )}
           </div>
         </header>
-        {detail.cover && (
+        {previewFor(detail) && (
           <figure>
             {image(detail)}
-            {detail.credit && (
+            {(previewFor(detail)?.credit || detail.credit) && (
               <figcaption>
-                {detail.credit}
-                {detail.source && (
+                {previewFor(detail)?.credit || detail.credit}
+                {(previewFor(detail)?.source || detail.source) && (
                   <>
                     {" "}
                     ·{" "}
                     <a
-                      href={detail.source}
+                      href={previewFor(detail)?.source || detail.source}
                       target="_blank"
                       rel="noopener noreferrer"
                     >
@@ -734,8 +726,10 @@ export function PublicSite() {
         </button>
         {detail.kind === "album" && (
           <div className="anwal-photo-grid">
-            {site.items
-              .filter((i) => i.albumId === detail.id && i.cover)
+            {[
+              ...site.items.filter((i) => i.albumId === detail.id && i.cover),
+              ...albumPhotos(detail),
+            ]
               .map((i) => (
                 <button key={i.id} onClick={() => setZoom(i)}>
                   {image(i)}
@@ -772,6 +766,83 @@ export function PublicSite() {
       </>
     );
   const hero = heroCopy[lang];
+  const identityCopy = {
+    fr: {
+      kicker: "UN NOM, UNE HISTOIRE",
+      title: "Anwal, à Khénifra.",
+      name: "Le nom Anwal évoque un lieu marquant de l’histoire du Rif et la bataille de 1921. C’est un repère de mémoire, sans attribuer au collège une origine du nom qui n’est pas documentée.",
+      school: "Le collège Anwal a ouvert à Khénifra durant l’année scolaire 2014–2015. Depuis, les récits publiés sur l’établissement témoignent de projets autour de la lecture, des arts, de la santé, du sport et des réussites des élèves.",
+      founded: "Ouverture documentée",
+      history: "Contexte historique",
+      schoolSource: "Source sur l’ouverture",
+      historySource: "Source historique",
+      explore: "Explorer la vie du collège",
+      photo: "Des moments d’Anwal",
+      photoIntro: "Des images publiées à propos des activités du collège, conservées chez leurs éditeurs.",
+    },
+    ar: {
+      kicker: "اسم وتاريخ",
+      title: "أنوال، بخنيفرة.",
+      name: "يستحضر اسم أنوال مكاناً بارزاً في تاريخ الريف ومعركة سنة 1921. ولم نعثر على مصدر يحدد سبب اختيار الاسم لهذه المؤسسة بالذات.",
+      school: "افتتحت إعدادية أنوال بخنيفرة خلال الموسم الدراسي 2014–2015. وتوثق المقالات المنشورة حولها أنشطة القراءة والفنون والصحة والرياضة وتفوق التلاميذ.",
+      founded: "افتتاح موثق",
+      history: "السياق التاريخي",
+      schoolSource: "مصدر الافتتاح",
+      historySource: "مصدر تاريخي",
+      explore: "اكتشف حياة المؤسسة",
+      photo: "لحظات من أنوال",
+      photoIntro: "صور منشورة عن أنشطة المؤسسة وتبقى مستضافة لدى ناشريها.",
+    },
+    en: {
+      kicker: "A NAME, A HISTORY",
+      title: "Anwal, in Khénifra.",
+      name: "Anwal evokes a significant place in Rif history and the 1921 battle. We have not found a source establishing why this particular school received the name.",
+      school: "Anwal Middle School opened in Khénifra during the 2014–2015 school year. Published accounts since then document reading, arts, health, sport and student achievement.",
+      founded: "Documented opening",
+      history: "Historical context",
+      schoolSource: "Opening source",
+      historySource: "History source",
+      explore: "Explore school life",
+      photo: "Moments at Anwal",
+      photoIntro: "Published photographs of school activities, hosted by their original publishers.",
+    },
+  }[lang];
+  const identitySection = () => (
+    <Reveal className="anwal-identity">
+      <div className="anwal-identity-head">
+        <p className="anwal-eyebrow">{identityCopy.kicker}</p>
+        <h2>{identityCopy.title}</h2>
+        <p>{identityCopy.school}</p>
+        <A to="/school-life" className="anwal-text-link">
+          {identityCopy.explore} <ArrowUpRight size={17} />
+        </A>
+      </div>
+      <div className="anwal-identity-facts">
+        <div>
+          <span>2014—15</span>
+          <strong>{identityCopy.founded}</strong>
+          <a href="https://www.meknespress.com/articles/details/7979/www.ipfops.ma" target="_blank" rel="noopener noreferrer">
+            {identityCopy.schoolSource} <ArrowUpRight size={15} />
+          </a>
+        </div>
+        <div>
+          <span>ANWAL</span>
+          <strong>{identityCopy.history}</strong>
+          <p>{identityCopy.name}</p>
+          <a href="https://maroc.ma/ar/الأخبار/معركة-أنوال-محطة-وضاءة-في-سجل-الكفاح-الوطني-ضد-الاحتلال-الأجنبي" target="_blank" rel="noopener noreferrer">
+            {identityCopy.historySource} <ArrowUpRight size={15} />
+          </a>
+        </div>
+      </div>
+    </Reveal>
+  );
+  const featuredAlbum = site.items.find((i) => i.slug === "galerie-ete-2026" && i.kind === "album");
+  const heroPicture = site.settings.heroImage
+    ? { url: site.settings.heroImage, alt: site.settings.heroAlt, credit: site.settings.heroCredit, source: site.settings.heroSource }
+    : featuredAlbum ? previewFor(featuredAlbum) : null;
+  const photoAlbums = ["galerie-ete-2026", "galerie-sante-2025", "galerie-prix-2025"]
+    .map((slug) => site.items.find((item) => item.slug === slug && item.kind === "album"))
+    .filter((item): item is ContentItem => Boolean(item && previewFor(item)));
   const home = () => (
     <>
       <section className="anwal-hero">
@@ -801,81 +872,20 @@ export function PublicSite() {
           <p className="anwal-hero-footnote">
             <span className="anwal-tiny-mark" /> {hero.intro}
           </p>
-          {site.settings.heroImage && (
+          {heroPicture && (
             <figure className="anwal-mobile-hero-photo">
-              <img src={site.settings.heroImage} alt={tr(site.settings.heroAlt)} />
-              <figcaption>{site.settings.heroCredit}</figcaption>
+              {site.settings.heroImage ? <img src={heroPicture.url} alt={tr(heroPicture.alt)} /> : <ContentArtwork item={featuredAlbum!} language={lang} />}
+              <figcaption>{heroPicture.credit} · <a href={heroPicture.source} target="_blank" rel="noopener noreferrer">{t.source}</a></figcaption>
             </figure>
           )}
         </Reveal>
         <Reveal className="anwal-hero-stage" delay={0.07}>
-          <div className="stage-halo" aria-hidden="true" />
-          <div className="anwal-school-card">
-            <div className="school-card-top">
-              <span className="school-card-logo">
-                ANWAL<span>DIGITAL</span>
-              </span>
-              <span className="school-card-dot" />
-            </div>
-            <div className="school-card-art" aria-hidden="true">
-              <span>A</span>
-              <span>ن</span>
-              <i />
-            </div>
-            <div className="school-card-bottom">
-              <strong>{hero.identity}</strong>
-              <span>
-                {hero.identitySub}
-                <ArrowUpRight size={16} />
-              </span>
-            </div>
-            {site.settings.heroImage && (
-              <figure className="school-card-photo">
-                <img
-                  src={site.settings.heroImage}
-                  alt={tr(site.settings.heroAlt)}
-                  fetchPriority="high"
-                />
-                <figcaption>
-                  {site.settings.heroCredit}
-                  {site.settings.heroSource && (
-                    <>
-                      {" "}
-                      ·{" "}
-                      <a
-                        href={site.settings.heroSource}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                      >
-                        {t.source}
-                      </a>
-                    </>
-                  )}
-                </figcaption>
-              </figure>
-            )}
-          </div>
-          <A to="/clubs" className="stage-chip stage-chip-top">
-            <span className="stage-chip-icon">
-              <Sparkles size={21} />
-            </span>
-            <span>
-              <small>{hero.badge}</small>
-              <strong>{t.clubs}</strong>
-            </span>
-            <ArrowUpRight size={16} />
-          </A>
-          <A to="/resources" className="stage-chip stage-chip-bottom">
-            <span className="stage-chip-icon">
-              <BookOpen size={23} />
-            </span>
-            <span>
-              <strong>{t.resources}</strong>
-              <small>{hero.caption}</small>
-            </span>
-            <ArrowUpRight size={16} />
-          </A>
-          <span className="stage-caption">ANWAL · {hero.intro}</span>
+          {heroPicture ? (
+            <figure className="anwal-hero-editorial-photo">
+              {site.settings.heroImage ? <img src={heroPicture.url} alt={tr(heroPicture.alt)} fetchPriority="high" /> : <ContentArtwork item={featuredAlbum!} language={lang} />}
+              <figcaption><span>ANWAL / KHÉNIFRA</span><a href={heroPicture.source} target="_blank" rel="noopener noreferrer">{heroPicture.credit} <ArrowUpRight size={15} /></a></figcaption>
+            </figure>
+          ) : <div className="anwal-school-card"><div className="school-card-art" aria-hidden="true"><span>A</span><span>ن</span></div></div>}
         </Reveal>
       </section>
       <div className="anwal-mobile-directory-label" aria-hidden="true">
@@ -915,6 +925,24 @@ export function PublicSite() {
               </A>
             ))}
         </section>
+      )}
+      {identitySection()}
+      {photoAlbums.length > 0 && (
+        <Reveal className="anwal-photo-story">
+          <div className="anwal-section-title">
+            <div><p className="anwal-eyebrow">ANWAL / {rt.gallery}</p><h2>{identityCopy.photo}</h2></div>
+            <A to="/gallery">{t.all}<ArrowUpRight size={17} /></A>
+          </div>
+          <p>{identityCopy.photoIntro}</p>
+          <div className="anwal-photo-story-grid">
+            {photoAlbums.map((item) => (
+              <article key={item.id}>
+                <A to={routeFor(item)}><ContentArtwork item={item} language={lang} /><strong>{tr(item.title)}</strong></A>
+                <span>{displayDate(item, lang)} · <a href={item.source} target="_blank" rel="noopener noreferrer">{item.credit} <ArrowUpRight size={13} /></a></span>
+              </article>
+            ))}
+          </div>
+        </Reveal>
       )}
       {block(
         t.latest,
@@ -1405,6 +1433,7 @@ export function PublicSite() {
             <img src={zoom.cover} alt={tr(zoom.alt)} />
             <p>{tr(zoom.title)}</p>
             <small>{zoom.credit}</small>
+            {zoom.source && <a href={zoom.source} target="_blank" rel="noopener noreferrer">{t.source} <ArrowUpRight size={15} /></a>}
           </>
         )}
       </dialog>

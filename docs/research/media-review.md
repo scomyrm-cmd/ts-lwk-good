@@ -2,11 +2,11 @@
 
 Checked: 2026-11-26
 
-No publisher photo republication licence was established. All 63 image references are retained as credited links to the original gallery; no copied or hotlinked press photographs are published. The existing unlicensed facade seed is withdrawn without deleting custom CMS uploads.
+No publisher photo republication licence was established. In the public school-life view, 22 reviewed Anwal-event photographs load as credited previews directly from their publishers with links to the articles. No press photograph is copied into this repository or hosted by Campus OS. Other references remain links to the original galleries; missing images use editorial artwork. Existing CMS uploads and settings are untouched.
 
 ## Counts
 
-{'sourceRecords': 33, 'imageReferences': 63, 'imagesVisuallyReviewed': 33, 'imagesUnavailable': 30, 'hostedPublisherImages': 0, 'exactImageDuplicates': 0, 'schoolImageReferences': 52, 'sharedImageReferences': 11, 'embeddedVideos': 2, 'inventoryOnlyVideos': 9}
+{'sourceRecords': 33, 'imageReferences': 63, 'imagesVisuallyReviewed': 33, 'imagesUnavailable': 30, 'hostedPublisherImages': 0, 'externalCreditedPreviews': 22, 'exactImageDuplicates': 0, 'schoolImageReferences': 52, 'sharedImageReferences': 11, 'embeddedVideos': 2, 'inventoryOnlyVideos': 9}
 
 ## Source register
 
@@ -57,13 +57,13 @@ No publisher photo republication licence was established. All 63 image reference
 | P05 | [S28](https://al3omk.com/1149677.html) | photograph | school | not-image-response | External gallery; permission unestablished |
 | P06 | [S28](https://al3omk.com/1149677.html) | photograph | school | not-image-response | External gallery; permission unestablished |
 | P07 | [S28](https://al3omk.com/1149677.html) | photograph | school | not-image-response | External gallery; permission unestablished |
-| P08 | [S21](https://al3omk.com/1058413.html) | photograph | school | Yes | External gallery; permission unestablished |
+| P08 | [S21](https://al3omk.com/1058413.html) | photograph | school | Yes | Credited publisher preview; permission unestablished |
 | P09 | [S21](https://al3omk.com/1058413.html) | photograph | school | unavailable-during-audit | External gallery; permission unestablished |
 | P10 | [S21](https://al3omk.com/1058413.html) | photograph | school | unavailable-during-audit | External gallery; permission unestablished |
 | P11 | [S21](https://al3omk.com/1058413.html) | photograph | school | unavailable-during-audit | External gallery; permission unestablished |
 | P12 | [S21](https://al3omk.com/1058413.html) | photograph | school | not-image-response | External gallery; permission unestablished |
 | P13 | [S21](https://al3omk.com/1058413.html) | photograph | school | unavailable-during-audit | External gallery; permission unestablished |
-| P14 | [S16](https://al3omk.com/735370.html) | photograph | school | Yes | External gallery; permission unestablished |
+| P14 | [S16](https://al3omk.com/735370.html) | photograph | school | Yes | Credited publisher preview; permission unestablished |
 | P15 | [S16](https://al3omk.com/735370.html) | photograph | school | unavailable-during-audit | External gallery; permission unestablished |
 | P16 | [S16](https://al3omk.com/735370.html) | photograph | school | unavailable-during-audit | External gallery; permission unestablished |
 | P17 | [S16](https://al3omk.com/735370.html) | photograph | school | unavailable-during-audit | External gallery; permission unestablished |
@@ -75,26 +75,26 @@ No publisher photo republication licence was established. All 63 image reference
 | P23 | [S16](https://al3omk.com/735370.html) | photograph | school | unavailable-during-audit | External gallery; permission unestablished |
 | P24 | [S16](https://al3omk.com/735370.html) | photograph | school | unavailable-during-audit | External gallery; permission unestablished |
 | P25 | [S16](https://al3omk.com/735370.html) | photograph | school | unavailable-during-audit | External gallery; permission unestablished |
-| P26 | [S19](https://al3omk.com/913034.html) | photograph | school | Yes | External gallery; permission unestablished |
-| P27 | [S25](https://flachinfo24.com/2026/02/18/بخنيفرة-مكتبة-المركز-الثقافي-المتنقل/) | photograph | school | Yes | External gallery; permission unestablished |
-| P28 | [S25](https://flachinfo24.com/2026/02/18/بخنيفرة-مكتبة-المركز-الثقافي-المتنقل/) | photograph | school | Yes | External gallery; permission unestablished |
+| P26 | [S19](https://al3omk.com/913034.html) | photograph | school | Yes | Credited publisher preview; permission unestablished |
+| P27 | [S25](https://flachinfo24.com/2026/02/18/بخنيفرة-مكتبة-المركز-الثقافي-المتنقل/) | photograph | school | Yes | Credited publisher preview; permission unestablished |
+| P28 | [S25](https://flachinfo24.com/2026/02/18/بخنيفرة-مكتبة-المركز-الثقافي-المتنقل/) | photograph | school | Yes | Credited publisher preview; permission unestablished |
 | P29 | [S26](https://al3omk.com/1141896.html) | photograph | school | not-image-response | External gallery; permission unestablished |
-| P30 | [S31](https://alittihad.info/في-سياق-تعزيز-الابتكار-التكنولوجي-وتم/) | photo-collage | school | Yes | External gallery; permission unestablished |
-| P31 | [S23](https://nabaa.ma/?p=12520) | photograph | school | Yes | External gallery; permission unestablished |
-| P32 | [S23](https://nabaa.ma/?p=12520) | photo-collage | school | Yes | External gallery; permission unestablished |
-| P33 | [S23](https://nabaa.ma/?p=12520) | photo-collage | school | Yes | External gallery; permission unestablished |
-| P34 | [S23](https://nabaa.ma/?p=12520) | photo-collage | school | Yes | External gallery; permission unestablished |
-| P35 | [S23](https://nabaa.ma/?p=12520) | photo-collage | school | Yes | External gallery; permission unestablished |
-| P36 | [S23](https://nabaa.ma/?p=12520) | photo-collage | school | Yes | External gallery; permission unestablished |
-| P37 | [S30](https://nabaa.ma/?p=15241) | photograph | school | Yes | External gallery; permission unestablished |
-| P38 | [S30](https://nabaa.ma/?p=15241) | photograph | school | Yes | External gallery; permission unestablished |
-| P39 | [S30](https://nabaa.ma/?p=15241) | photograph | school | Yes | External gallery; permission unestablished |
-| P40 | [S30](https://nabaa.ma/?p=15241) | photograph | school | Yes | External gallery; permission unestablished |
-| P41 | [S30](https://nabaa.ma/?p=15241) | photograph | school | Yes | External gallery; permission unestablished |
-| P42 | [S30](https://nabaa.ma/?p=15241) | photograph | school | Yes | External gallery; permission unestablished |
-| P43 | [S30](https://nabaa.ma/?p=15241) | photograph | school | Yes | External gallery; permission unestablished |
-| P44 | [S30](https://nabaa.ma/?p=15241) | photograph | school | Yes | External gallery; permission unestablished |
-| P45 | [S30](https://nabaa.ma/?p=15241) | photo-collage | school | Yes | External gallery; permission unestablished |
+| P30 | [S31](https://alittihad.info/في-سياق-تعزيز-الابتكار-التكنولوجي-وتم/) | photo-collage | school | Yes | Credited publisher preview; permission unestablished |
+| P31 | [S23](https://nabaa.ma/?p=12520) | photograph | school | Yes | Credited publisher preview; permission unestablished |
+| P32 | [S23](https://nabaa.ma/?p=12520) | photo-collage | school | Yes | Credited publisher preview; permission unestablished |
+| P33 | [S23](https://nabaa.ma/?p=12520) | photo-collage | school | Yes | Credited publisher preview; permission unestablished |
+| P34 | [S23](https://nabaa.ma/?p=12520) | photo-collage | school | Yes | Credited publisher preview; permission unestablished |
+| P35 | [S23](https://nabaa.ma/?p=12520) | photo-collage | school | Yes | Credited publisher preview; permission unestablished |
+| P36 | [S23](https://nabaa.ma/?p=12520) | photo-collage | school | Yes | Credited publisher preview; permission unestablished |
+| P37 | [S30](https://nabaa.ma/?p=15241) | photograph | school | Yes | Credited publisher preview; permission unestablished |
+| P38 | [S30](https://nabaa.ma/?p=15241) | photograph | school | Yes | Credited publisher preview; permission unestablished |
+| P39 | [S30](https://nabaa.ma/?p=15241) | photograph | school | Yes | Credited publisher preview; permission unestablished |
+| P40 | [S30](https://nabaa.ma/?p=15241) | photograph | school | Yes | Credited publisher preview; permission unestablished |
+| P41 | [S30](https://nabaa.ma/?p=15241) | photograph | school | Yes | Credited publisher preview; permission unestablished |
+| P42 | [S30](https://nabaa.ma/?p=15241) | photograph | school | Yes | Credited publisher preview; permission unestablished |
+| P43 | [S30](https://nabaa.ma/?p=15241) | photograph | school | Yes | Credited publisher preview; permission unestablished |
+| P44 | [S30](https://nabaa.ma/?p=15241) | photograph | school | Yes | Credited publisher preview; permission unestablished |
+| P45 | [S30](https://nabaa.ma/?p=15241) | photo-collage | school | Yes | Credited publisher preview; permission unestablished |
 | P46 | [S12](https://www.atlasscoop.com/54312/) | photograph | shared | Yes | External gallery; permission unestablished |
 | P47 | [S12](https://www.atlasscoop.com/54312/) | photograph | shared | Yes | External gallery; permission unestablished |
 | P48 | [S12](https://www.atlasscoop.com/54312/) | photograph | shared | Yes | External gallery; permission unestablished |
@@ -106,7 +106,7 @@ No publisher photo republication licence was established. All 63 image reference
 | P54 | [S08](https://www.atlasscoop.com/29466/) | photograph | shared | Yes | External gallery; permission unestablished |
 | P55 | [S08](https://www.atlasscoop.com/29466/) | photograph | shared | Yes | External gallery; permission unestablished |
 | P56 | [S08](https://www.atlasscoop.com/29466/) | photograph | shared | Yes | External gallery; permission unestablished |
-| P57 | [S17](https://al3omk.com/751536.html) | photograph | school | Yes | External gallery; permission unestablished |
+| P57 | [S17](https://al3omk.com/751536.html) | photograph | school | Yes | Credited publisher preview; permission unestablished |
 | P58 | [S17](https://al3omk.com/751536.html) | photograph | school | unavailable-during-audit | External gallery; permission unestablished |
 | P59 | [S17](https://al3omk.com/751536.html) | photograph | school | unavailable-during-audit | External gallery; permission unestablished |
 | P60 | [S17](https://al3omk.com/751536.html) | photograph | school | unavailable-during-audit | External gallery; permission unestablished |

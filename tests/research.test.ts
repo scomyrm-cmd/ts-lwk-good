@@ -4,6 +4,7 @@ import {
   createResearchItems,
   migrateResearchCms,
 } from "../src/content/researchSeed";
+import { albumPhotos, previewFor, researchPhotos } from "../src/content/researchVisuals";
 import { emptyCms, text3 } from "../src/types/cms";
 import inventory from "../public/research/source-inventory.json";
 
@@ -19,9 +20,15 @@ test("the complete dossier retains every media reference and a safe publication 
   assert.equal(new Set(ids).size, 107);
   assert.equal(inventory.images.filter((i) => i.visuallyReviewed).length, 33);
   assert.equal(inventory.images.filter((i) => i.scope === "shared").length, 11);
+  assert.equal(inventory.images.filter((i) => i.disposition === "external-credited-preview").length, 22);
   for (const image of inventory.images) {
     assert.equal(image.reusePermission, "not-established");
-    assert.equal(image.disposition, "linked-original-gallery");
+    assert.ok(["linked-original-gallery", "external-credited-preview"].includes(image.disposition));
+    if (image.disposition === "external-credited-preview") {
+      assert.equal(image.scope, "school");
+      assert.equal(image.status, "reviewed-image");
+      assert.equal(image.visuallyReviewed, true);
+    }
     assert.ok(inventory.sources.some((s) => s.id === image.sourceId));
     assert.match(image.url, /^https:\/\//);
     assert.ok(image.title.fr && image.title.ar && image.title.en);
@@ -51,6 +58,21 @@ test("the complete dossier retains every media reference and a safe publication 
         `Missing relation ${id}`,
       );
   }
+});
+
+test("publisher previews respect school scope and preserve CMS covers", () => {
+  const items = createResearchItems();
+  const bySlug = (slug: string) => items.find((i) => i.slug === slug)!;
+  const summer = bySlug("galerie-ete-2026");
+  const previews = albumPhotos(summer);
+  assert.equal(previews.length, 9);
+  assert.ok(previews.every((p) => p.cover.startsWith("https://nabaa.ma/") && p.albumId === summer.id));
+  assert.equal(previewFor(bySlug("ecole-ete-2026"))?.url, previews[0].cover);
+  assert.equal(researchPhotos(bySlug("galerie-cross-2019")).length, 0);
+  assert.equal(previewFor(bySlug("video-orientation-2022"))?.url, "https://i.ytimg.com/vi/M3dEkT15O6k/hqdefault.jpg");
+  const custom = { ...summer, cover: "/api/public/media?id=existing", alt: text3("Custom") };
+  assert.equal(previewFor(custom)?.url, custom.cover);
+  assert.equal(summer.cover, "");
 });
 
 test("event uncertainty and competition outcomes survive compilation without invented dates", () => {

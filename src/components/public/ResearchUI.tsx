@@ -857,6 +857,12 @@ export function GalleryBrowser({
                   {t.read}
                   <ArrowUpRight size={15} />
                 </a>
+                {current.source && (
+                  <a href={current.source} target="_blank" rel="noopener noreferrer">
+                    {t.source}
+                    <ExternalLink size={15} />
+                  </a>
+                )}
               </div>
               <div className="gallery-dialog-controls">
                 <button

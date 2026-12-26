@@ -1,4 +1,4 @@
-import { ClipboardCheck, LayoutDashboard, Menu, PackageSearch, Users } from 'lucide-react';
+import { LayoutDashboard, Menu, PackageSearch, Newspaper, UserCog } from 'lucide-react';
 import { motion } from 'motion/react';
 import { useApp } from '../../context/AppContext';
 
@@ -7,9 +7,9 @@ export function MobileNavigation({ onOpenMore }: { onOpenMore: () => void }) {
   const moreLabel = { en: 'More', fr: 'Plus', ar: 'المزيد' }[settings.language];
   const tabs = [
     { id: 'dashboard', label: t.navDashboard, icon: LayoutDashboard },
-    { id: 'students', label: t.navStudents, icon: Users },
-    { id: 'attendance', label: t.navAttendance, icon: ClipboardCheck },
+    { id: 'content', label: {fr:'Actualités', ar:'الأخبار', en:'News'}[settings.language], icon: Newspaper },
     { id: 'lostfound', label: t.navLostFound, icon: PackageSearch },
+    { id: 'users', label: t.navUsers, icon: UserCog },
   ];
   return (
     <nav className="mobile-navigation md:hidden" aria-label={t.schoolOperations}>

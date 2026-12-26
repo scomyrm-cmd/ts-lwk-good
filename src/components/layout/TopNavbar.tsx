@@ -42,11 +42,8 @@ export function TopNavbar({ mobileOpen, onOpenMobile }: TopNavbarProps) {
   const titles: Record<string, string> = {
     content: { fr: 'Publications', ar: 'المنشورات', en: 'Publications' }[settings.language],
     dashboard: t.navDashboard,
-    students: t.navStudents,
-    attendance: t.navAttendance,
     lostfound: t.navLostFound,
     users: t.navUsers,
-    'campus-ai': t.navCampusAI,
     activity: t.navActivity,
     settings: t.navSettings,
   };

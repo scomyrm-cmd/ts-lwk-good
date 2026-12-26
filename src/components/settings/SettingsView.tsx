@@ -151,13 +151,11 @@ export const SettingsView: React.FC = () => {
 
   const tabs = [
     { id: 'admin-profile', label: t.tabAdminProfile, icon: User },
-    { id: 'general', label: t.tabGeneral, icon: Settings },
     { id: 'appearance', label: t.tabAppearance, icon: Sun },
     { id: 'language-region', label: t.tabLanguageRegion, icon: Globe },
     { id: 'notifications', label: t.tabNotifications, icon: Bell },
     { id: 'school-info', label: t.tabSchoolInfo, icon: School },
     { id: 'security', label: t.tabSecurity, icon: Shield },
-    { id: 'ai-settings', label: t.tabAISettings, icon: Sparkles },
   ];
 
   const getInitials = (name: string) => {
@@ -317,51 +315,6 @@ export const SettingsView: React.FC = () => {
             </div>
           )}
 
-          {/* TAB: GENERAL */}
-          {settingsSubTab === 'general' && (
-            <div className="space-y-6">
-              <div>
-                <h3 className="text-base font-bold text-slate-900 dark:text-slate-100">
-                  System Data Management
-                </h3>
-                <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
-                  Manage demo data seed state and reset school records
-                </p>
-              </div>
-
-              <div className="p-4 rounded-xl bg-slate-50 dark:bg-slate-800/40 border border-slate-200 dark:border-slate-700 space-y-4">
-                <div>
-                  <h4 className="text-xs font-bold uppercase tracking-wider text-slate-700 dark:text-slate-300">
-                    Database State Management
-                  </h4>
-                  <p className="text-xs text-slate-500 dark:text-slate-400 mt-1">
-                    Campus OS is initialized with a clean state. For demonstration, evaluation, or testing, you can populate or clear test records instantly.
-                  </p>
-                </div>
-
-                <div className="flex items-center gap-3 flex-wrap">
-                  <button
-                    type="button"
-                    onClick={seedDemoData}
-                    className="flex items-center gap-2 px-4 py-2 bg-brand-600 hover:bg-brand-700 text-white rounded-lg text-xs font-medium transition-colors shadow-xs cursor-pointer"
-                  >
-                    <Database className="w-4 h-4" />
-                    <span>Populate 20 Sample Records</span>
-                  </button>
-
-                  <button
-                    type="button"
-                    onClick={clearAllSchoolData}
-                    className="flex items-center gap-2 px-4 py-2 bg-red-600 hover:bg-red-700 text-white rounded-lg text-xs font-medium transition-colors shadow-xs cursor-pointer"
-                  >
-                    <Trash2 className="w-4 h-4" />
-                    <span>Clear All Records (Clean State)</span>
-                  </button>
-                </div>
-              </div>
-            </div>
-          )}
-
           {/* TAB: APPEARANCE */}
           {settingsSubTab === 'appearance' && (
             <div className="space-y-6">
@@ -509,11 +462,10 @@ export const SettingsView: React.FC = () => {
 
               <div className="space-y-3">
                 {[
-                  { key: 'absence' as const, label: 'Absence & Truancy Alerts', desc: 'Trigger in-app notification when a student is recorded absent or late.' },
                   { key: 'newLost' as const, label: 'New Lost Item Reports', desc: 'Notify administrators when a missing item is reported by a student or guardian.' },
                   { key: 'newFound' as const, label: 'New Found Item Logged', desc: 'Notify when staff or students turn in an item to the office.' },
                   { key: 'claimed' as const, label: 'Item Claim & Release Confirmations', desc: 'Alert when an item is collected and claimed.' },
-                  { key: 'activity' as const, label: 'Administrative Action Logs', desc: 'Notify on major structural changes (new students registered or deleted).' },
+                  { key: 'activity' as const, label: 'Administrative Action Logs', desc: 'Notify on major administrative actions.' },
                 ].map((item) => (
                   <div
                     key={item.key}
@@ -684,106 +636,6 @@ export const SettingsView: React.FC = () => {
             </div>
           )}
 
-          {/* TAB: AI ASSISTANT SETTINGS */}
-          {settingsSubTab === 'ai-settings' && (
-            <div className="space-y-6">
-              <div>
-                <h3 className="text-base font-bold text-slate-900 dark:text-slate-100">
-                  Campus AI Configuration
-                </h3>
-                <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
-                  Manage access to Campus AI and saved conversation history.
-                </p>
-              </div>
-
-              <div className="space-y-4">
-                <div className="p-4 rounded-xl bg-slate-50 dark:bg-slate-800/40 border border-slate-200 dark:border-slate-700 flex items-center justify-between">
-                  <div>
-                    <p className="text-xs font-semibold text-slate-900 dark:text-slate-100">
-                      Enable Campus AI Assistant
-                    </p>
-                    <p className="text-[11px] text-slate-500 dark:text-slate-400">
-                      Expose the conversational AI tool in the main navigation
-                    </p>
-                  </div>
-                  <input
-                    type="checkbox"
-                    checked={settings.aiAssistant.enabled}
-                    onChange={(e) =>
-                      updateSettings({
-                        aiAssistant: { ...settings.aiAssistant, enabled: e.target.checked },
-                      })
-                    }
-                    className="w-4 h-4 text-brand-600 rounded"
-                  />
-                </div>
-
-                <div className="p-4 rounded-xl bg-slate-50 dark:bg-slate-800/40 border border-slate-200 dark:border-slate-700 flex items-center justify-between">
-                  <div>
-                    <p className="text-xs font-semibold text-slate-900 dark:text-slate-100">
-                      Administrator AI access
-                    </p>
-                    <p className="text-[11px] text-slate-500 dark:text-slate-400">
-                      Campus AI can read all student fields and attendance records, including guardian contacts, through Gemini. Uploaded school documents are sent to Gemini for extraction. Changes require administrator review; account credentials are never included.
-                    </p>
-                  </div>
-                  <span className="text-xs font-bold px-2 py-0.5 rounded bg-emerald-100 text-emerald-800 dark:bg-emerald-950 dark:text-emerald-300">
-                    Admin only
-                  </span>
-                </div>
-
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                  <div>
-                    <label className="block text-xs font-semibold uppercase tracking-wider text-slate-600 dark:text-slate-400 mb-1">
-                      Gemini Model
-                    </label>
-                    <input
-                      type="text"
-                      disabled
-                      value={configuredModel || 'Unavailable'}
-                      className="w-full px-3 py-2 bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-400 border border-slate-200 dark:border-slate-700 rounded-lg text-xs font-mono cursor-not-allowed"
-                    />
-                  </div>
-
-                  <div>
-                    <label className="block text-xs font-semibold uppercase tracking-wider text-slate-600 dark:text-slate-400 mb-1">
-                      API Gateway
-                    </label>
-                    <input
-                      type="text"
-                      disabled
-                      value="/api/campus-ai"
-                      className="w-full px-3 py-2 bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-400 border border-slate-200 dark:border-slate-700 rounded-lg text-xs font-mono cursor-not-allowed"
-                    />
-                  </div>
-                </div>
-
-                <label className="flex items-center justify-between gap-3 rounded-lg border border-slate-200 p-4 text-sm dark:border-slate-800">
-                  Save conversation history
-                  <input
-                    type="checkbox"
-                    checked={settings.aiAssistant.saveHistory}
-                    onChange={(event) => updateSettings({
-                      aiAssistant: { ...settings.aiAssistant, saveHistory: event.target.checked },
-                    })}
-                  />
-                </label>
-
-                <div className="pt-3 border-t border-slate-100 dark:border-slate-800 flex items-center justify-between">
-                  <span className="text-xs text-slate-400">
-                    Reset local conversation cache
-                  </span>
-                  <button
-                    type="button"
-                    onClick={clearAllConversations}
-                    className="px-3 py-1.5 text-xs text-red-600 hover:bg-red-50 dark:hover:bg-red-950/40 rounded-lg transition-colors cursor-pointer"
-                  >
-                    Clear AI Chat History
-                  </button>
-                </div>
-              </div>
-            </div>
-          )}
         </div>
       </div>
     </div>

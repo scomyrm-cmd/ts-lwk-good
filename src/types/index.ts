@@ -176,6 +176,7 @@ export interface AuthUser {
   username: string;
   email: string;
   role: UserRole;
+  isSuperAdmin?: boolean;
   mustChangePassword?: boolean;
   displayName: string;
   createdAt?: string;
@@ -192,6 +193,7 @@ export interface UserReport {
   title: string;
   category: string;
   description: string;
+  imageUrl?: string;
   location: string;
   date: string;
   contact: string;

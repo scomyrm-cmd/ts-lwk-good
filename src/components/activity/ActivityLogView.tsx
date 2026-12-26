@@ -88,11 +88,6 @@ export const ActivityLogView: React.FC = () => {
                 className="px-2.5 py-1.5 bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-lg text-xs text-slate-700 dark:text-slate-300 focus:outline-none focus:ring-2 focus:ring-brand-500"
               >
                 <option value="all">All Action Types</option>
-                <option value="student_created">Student Created</option>
-                <option value="student_edited">Student Edited</option>
-                <option value="student_deleted">Student Deleted</option>
-                <option value="attendance_updated">Attendance Updated</option>
-                <option value="absence_recorded">Absence Recorded</option>
                 <option value="lost_item_reported">Lost Item Reported</option>
                 <option value="found_item_reported">Found Item Reported</option>
                 <option value="item_claimed">Item Claimed</option>

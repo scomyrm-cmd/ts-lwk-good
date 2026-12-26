@@ -16,6 +16,7 @@ export type Account = {
   profilePictureUrl?: string;
   language?: Language;
   sessionVersion: number;
+  isSuperAdmin?: boolean;
 };
 
 export type StoredItem = LostFoundItem & { source?: 'student_report' };
@@ -56,6 +57,7 @@ export interface SchoolState {
   attendanceEmails: AttendanceEmail[];
   aiOperations?: Array<{ id: string; actorId: string; hash: string; at: string }>;
   emailDispatch?: { owner: string; expiresAt: number; nextSendAt: number };
+  studentDataRetiredAt?: string;
 }
 
 const emptyState = (): SchoolState => ({
@@ -166,15 +168,51 @@ function compatibleState(value: SchoolState): SchoolState {
   return { ...emptyState(), ...value };
 }
 
+/** One-way migration. Keep accounts and lost/found reports while erasing the retired registry. */
+export function retireStudentData(state: SchoolState): boolean {
+  if (state.studentDataRetiredAt) return false;
+  state.students = [];
+  state.attendance = [];
+  state.attendanceEmails = [];
+  state.conversations = [];
+  state.aiOperations = [];
+  state.activities = [];
+  state.notifications = [];
+  state.auditEvents = [];
+  state.lostFoundItems = state.lostFoundItems.map(({ claimedStudentId: _studentId, ...item }) => item);
+  if (state.schoolInfo) state.schoolInfo.classGroups = [];
+  if (state.settings?.notifications) state.settings.notifications.absence = false;
+  delete state.studentsLastSaved;
+  delete state.emailDispatch;
+  const existingAdmins = state.users.filter(user => user.role === 'admin' && !user.disabledAt);
+  if (!existingAdmins.some(user => user.isSuperAdmin)) {
+    const primary = existingAdmins.find(user => user.username === process.env.CAMPUS_ADMIN_USERNAME?.trim().toLowerCase()) || existingAdmins[0];
+    if (primary) primary.isSuperAdmin = true;
+  }
+  state.studentDataRetiredAt = new Date().toISOString();
+  return true;
+}
+
 export async function readState() {
-  const { value } = await readBlob(privatePath('state.json'), emptyState);
-  return compatibleState(value);
+  return updateBlob('state.json', emptyState, (value) => {
+    const state = compatibleState(value);
+    const changed = retireStudentData(state);
+    if (changed) {
+      delete value.studentsLastSaved;
+      delete value.emailDispatch;
+      Object.assign(value, state);
+    }
+    return { result: state, skipWrite: !changed };
+  });
 }
 
 export function mutateState<T>(apply: (state: SchoolState) => T) {
   return updateBlob('state.json', emptyState, (value) => {
     const state = compatibleState(value);
+    retireStudentData(state);
     const result = apply(state);
+    delete value.studentsLastSaved;
+    delete value.emailDispatch;
     Object.assign(value, state);
     return { result };
   });

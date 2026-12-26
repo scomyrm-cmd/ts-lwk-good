@@ -8,7 +8,7 @@ export { schoolDate } from '../utils/dates.js';
 export const categories = ['Electronics', 'Clothing', 'Bags', 'Books', 'Accessories', 'School Supplies', 'Other'] as const;
 export const attendanceStatuses = ['present', 'absent', 'late', 'excused'] as const;
 const itemStatuses = ['lost', 'found', 'claimed', 'archived'] as const;
-const editableCollections = ['students', 'attendance', 'lostFoundItems', 'activities', 'notifications'] as const;
+const editableCollections = ['lostFoundItems', 'activities', 'notifications'] as const;
 export const editableKeys = [...editableCollections, 'adminProfile', 'schoolInfo', 'settings'] as const;
 type EditableKey = typeof editableKeys[number];
 
@@ -174,7 +174,7 @@ export function adminProfile(db: SchoolState, account: Account): AdminProfile {
 export function applyUpdates(db: SchoolState, updates: Record<string, unknown>, versions: Record<string, unknown>, account?: Account) {
   const keys = Object.keys(updates);
   if (!keys.length || keys.some((key) => !editableKeys.includes(key as EditableKey))) {
-    throw new HttpError(400, 'Invalid state field');
+    throw new HttpError(410, 'Student and attendance records are no longer available');
   }
 
   for (const key of keys as EditableKey[]) {
@@ -182,17 +182,6 @@ export function applyUpdates(db: SchoolState, updates: Record<string, unknown>, 
     if (versions[key] !== versionOf(previous)) throw new HttpError(409, 'These records changed on the server. Refresh before saving again.');
     const value = updates[key];
     switch (key) {
-      case 'students': {
-        const students = validatedList(value, db.students, student);
-        if (new Set(students.map(({ studentId }) => studentId)).size !== students.length) {
-          throw new HttpError(400, 'Student numbers must be unique');
-        }
-        db.students = students;
-        break;
-      }
-      case 'attendance':
-        db.attendance = validatedList(value, db.attendance, attendanceRecord, 50_000);
-        break;
       case 'lostFoundItems':
         db.lostFoundItems = validatedList(value, db.lostFoundItems, lostFoundItem);
         break;
@@ -215,7 +204,7 @@ export function applyUpdates(db: SchoolState, updates: Record<string, unknown>, 
           throw new HttpError(400, 'Use at most 300 class groups');
         }
         db.schoolInfo = {
-          ...(Array.isArray(school.classGroups) && { classGroups: [...new Set(school.classGroups.map(group => field(group, 120, true)))] }),
+          classGroups: [],
           name: field(school.name, 180, true), logoUrl: image(school.logoUrl), address: field(school.address, 300),
           city: field(school.city, 120), country: field(school.country, 120), email: field(school.email, 160),
           phone: field(school.phone, 80), website: httpsUrl(school.website),
@@ -224,6 +213,7 @@ export function applyUpdates(db: SchoolState, updates: Record<string, unknown>, 
       }
       case 'settings':
         db.settings = readSettings(object(value), db.settings);
+        db.settings.notifications.absence = false;
         break;
     }
   }
@@ -238,7 +228,7 @@ export function versionOf(value: unknown) {
 export function getAdminState(db: SchoolState, account: Account) {
   return {
     state: { ...Object.fromEntries(editableKeys.map((key) => [key, db[key]])), adminProfile: adminProfile(db, account),
-      studentsLastSaved: db.studentsLastSaved },
+      },
     versions: Object.fromEntries(editableKeys.map((key) => [key, versionOf(key === 'adminProfile' ? adminProfile(db, account) : db[key])])),
   };
 }
@@ -257,6 +247,6 @@ export function publishReport(db: SchoolState, report: UserReport) {
     id: report.id, itemName: report.title, category: categories.find((value) => value === report.category) || 'Other',
     reportType: report.type, status: report.type, location: report.location, dateReported: report.date,
     reporterName: report.userName, contactInformation: report.contact, description: report.description,
-    createdAt: report.createdAt, source: 'student_report',
+    createdAt: report.createdAt, imageUrl: report.imageUrl, source: 'student_report',
   });
 }

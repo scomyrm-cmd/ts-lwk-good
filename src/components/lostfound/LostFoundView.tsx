@@ -519,6 +519,7 @@ export const LostFoundView: React.FC = () => {
                     {/* Description */}
                     <p className="text-xs text-slate-600 dark:text-slate-400 bg-slate-50/50 dark:bg-slate-800/30 p-2.5 rounded-lg border border-slate-100/80 dark:border-slate-800/80">
                       {report.description}
+                      {report.imageUrl && <img src={report.imageUrl} alt={`Photo submitted for ${report.title}`} className="mt-3 max-h-56 rounded-lg object-contain" />}
                     </p>
                   </div>
 

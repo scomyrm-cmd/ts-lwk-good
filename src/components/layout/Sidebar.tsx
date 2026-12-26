@@ -2,7 +2,6 @@ import { useEffect } from 'react';
 import { motion } from 'motion/react';
 import { fluidSpring, useDialogMotion } from '../common/FluidMotion';
 import {
-  ClipboardCheck,
   Newspaper,
   ExternalLink,
   History,
@@ -10,9 +9,7 @@ import {
   LogOut,
   PackageSearch,
   Settings,
-  Sparkles,
   UserCog,
-  Users,
   X,
 } from 'lucide-react';
 import { useApp } from '../../context/AppContext';
@@ -42,20 +39,17 @@ export function Sidebar({ mobileOpen, onCloseMobile }: SidebarProps) {
       label: t.schoolOperations,
       items: [
         { id: 'dashboard', label: t.navDashboard, icon: LayoutDashboard },
-        { id: 'students', label: t.navStudents, icon: Users },
-        { id: 'attendance', label: t.navAttendance, icon: ClipboardCheck },
         { id: 'lostfound', label: t.navLostFound, icon: PackageSearch },
       ],
     },
     {
       label: {fr:'Site & médias',ar:'الموقع والإعلام',en:'Website & media'}[settings.language],
-      items: [{id:'content',label:{fr:'Gestion des publications',ar:'إدارة المنشورات',en:'Manage publications'}[settings.language],icon:Newspaper}],
+      items: [{id:'content',label:{fr:'Actualités Anwal',ar:'أخبار أنوال',en:'Anwal News'}[settings.language],icon:Newspaper}],
     },
     {
       label: t.workspaceTools,
       items: [
         { id: 'users', label: t.navUsers, icon: UserCog },
-        { id: 'campus-ai', label: t.navCampusAI, icon: Sparkles },
         { id: 'activity', label: t.navActivity, icon: History },
         { id: 'settings', label: t.navSettings, icon: Settings },
       ],
@@ -91,17 +85,13 @@ export function Sidebar({ mobileOpen, onCloseMobile }: SidebarProps) {
               >
                 {activeTab === id && <motion.span className="sidebar-active" layoutId={mobile ? 'mobile-sidebar-active' : 'desktop-sidebar-active'} transition={fluidSpring} />}
                 <Icon size={19} strokeWidth={1.8} aria-hidden="true" />
-                <span className="relative min-w-0 flex-1">{label}</span>{id === 'campus-ai' && <span className="sidebar-ai-dot" aria-hidden="true" />}
+                <span className="relative min-w-0 flex-1">{label}</span>
               </button>
             ))}
           </div>
         ))}
       </nav>
 
-      <button type="button" className="sidebar-ai-card" onClick={() => { setActiveTab('campus-ai'); if (mobile) onCloseMobile(); }}>
-        <span className="sidebar-ai-orb" aria-hidden="true"><Sparkles size={21} /></span>
-        <span><strong>{t.navCampusAI}</strong><small>{t.aiSuggestions}</small></span>
-      </button>
       <div className="sidebar-account">
         <WorkspaceAvatar name={adminProfile.displayName} photo={adminProfile.profilePictureUrl} />
         <div className="min-w-0 flex-1">

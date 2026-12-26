@@ -51,6 +51,7 @@ export const UserPortalView: React.FC = () => {
   const [reportDate, setReportDate] = useState(new Date().toISOString().split('T')[0]);
   const [reportDescription, setReportDescription] = useState('');
   const [reportContact, setReportContact] = useState(currentUser?.email || '');
+  const [reportImage, setReportImage] = useState<string | undefined>();
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [submitSuccess, setSubmitSuccess] = useState(false);
   const [submitError, setSubmitError] = useState<string | null>(null);
@@ -86,6 +87,7 @@ export const UserPortalView: React.FC = () => {
         location: reportLocation.trim(),
         date: reportDate,
         contact: reportContact.trim(),
+        imageData: reportImage,
       });
 
       if (res.success) {
@@ -93,6 +95,7 @@ export const UserPortalView: React.FC = () => {
         setReportTitle('');
         setReportDescription('');
         setReportLocation('');
+        setReportImage(undefined);
         setTimeout(() => {
           setSubmitSuccess(false);
           setActiveTab('my-reports');
@@ -440,6 +443,22 @@ export const UserPortalView: React.FC = () => {
                     placeholder="Color, brand, size, distinctive stickers, scratches, or contents..."
                     className="w-full px-3.5 py-2.5 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl text-xs md:text-sm focus:outline-none focus:ring-2 focus:ring-brand-500"
                   />
+                </div>
+
+                {/* Contact Information */}
+                <div>
+                  <label htmlFor="reportImage" className="block text-xs font-semibold uppercase tracking-wider text-slate-600 dark:text-slate-400 mb-1">Photo of the item (optional)</label>
+                  <input id="reportImage" type="file" accept="image/jpeg,image/png,image/webp" className="workspace-field" onChange={async (event) => {
+                    const file = event.target.files?.[0];
+                    if (!file) { setReportImage(undefined); return; }
+                    if (file.size > 320_000) { setSubmitError('Choose a photo smaller than 320 KB.'); event.target.value = ''; return; }
+                    const reader = new FileReader();
+                    reader.onload = () => setReportImage(typeof reader.result === 'string' ? reader.result : undefined);
+                    reader.onerror = () => setSubmitError('Could not read this photo.');
+                    reader.readAsDataURL(file);
+                  }}/>
+                  <p className="mt-1 text-xs text-slate-500">Only photograph the object. Reports and photos are checked before an administrator reviews them.</p>
+                  {reportImage && <img src={reportImage} alt="Selected item preview" className="mt-2 max-h-48 rounded-lg object-contain"/>}
                 </div>
 
                 {/* Contact Information */}

@@ -14,8 +14,8 @@ const COOKIE = 'campus_session';
 export const setupUsername = () => process.env.CAMPUS_ADMIN_USERNAME?.trim().toLowerCase();
 
 export function safeUser(user: Account) {
-  const { id, username, email, displayName, role, createdAt, lastLogin, disabledAt, language, mustChangePassword } = user;
-  return { id, username, email, displayName, role, createdAt, lastLogin, disabledAt, language, mustChangePassword };
+  const { id, username, email, displayName, role, createdAt, lastLogin, disabledAt, language, mustChangePassword, isSuperAdmin } = user;
+  return { id, username, email, displayName, role, createdAt, lastLogin, disabledAt, language, mustChangePassword, isSuperAdmin: Boolean(isSuperAdmin) };
 }
 
 export function usernameField(value: unknown) {
@@ -201,7 +201,7 @@ export async function setUpAdministrator(req: VercelRequest, res: VercelResponse
     if (!primary) {
       primary = {
         id: randomUUID(), username, email: '', displayName: 'Administrator', passwordHash: hash,
-        role: 'admin', createdAt: new Date().toISOString(), sessionVersion: 1,
+        role: 'admin', isSuperAdmin: true, createdAt: new Date().toISOString(), sessionVersion: 1,
       };
       db.users.push(primary);
     }
@@ -214,6 +214,7 @@ export async function setUpAdministrator(req: VercelRequest, res: VercelResponse
       }
     }
     primary.passwordHash = hash;
+    primary.isSuperAdmin = true;
     if (isTemporary) primary.mustChangePassword = true;
     else delete primary.mustChangePassword;
     delete primary.disabledAt;

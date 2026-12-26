@@ -47,6 +47,7 @@ export const UserManagementView: React.FC = () => {
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [role, setRole] = useState<UserRole>('user');
+  const [isSuperAdmin, setIsSuperAdmin] = useState(false);
   const [showPassword, setShowPassword] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [formError, setFormError] = useState<string | null>(null);
@@ -66,7 +67,7 @@ export const UserManagementView: React.FC = () => {
   const handleGeneratePassword = () => {
     const chars = 'abcdefghjkmnpqrstuvwxyzABCDEFGHJKLMNPQRSTUVWXYZ23456789!@#$%&*';
     let generated = '';
-    for (let i = 0; i < 12; i++) {
+    for (let i = 0; i < 18; i++) {
       generated += chars.charAt(Math.floor(Math.random() * chars.length));
     }
     setPassword(generated);
@@ -79,6 +80,7 @@ export const UserManagementView: React.FC = () => {
     setEmail('');
     setPassword('');
     setRole('user');
+    setIsSuperAdmin(false);
     setShowPassword(false);
     setFormError(null);
   };
@@ -116,6 +118,7 @@ export const UserManagementView: React.FC = () => {
       email: email.trim().toLowerCase(),
       password,
       role,
+      isSuperAdmin: role === 'admin' && isSuperAdmin,
     });
     setIsSubmitting(false);
 
@@ -290,6 +293,7 @@ export const UserManagementView: React.FC = () => {
                           <div>
                             <div className="font-semibold text-slate-900 dark:text-slate-100 flex items-center gap-1.5">
                               <span>{u.displayName || u.username}</span>
+                              {u.isSuperAdmin && <span className="rounded bg-emerald-100 px-1.5 py-0.5 text-[10px] text-emerald-800">Super admin</span>}
                               {isCurrent && (
                                 <span className="text-[10px] bg-brand-100 text-brand-700 dark:bg-brand-900/60 dark:text-brand-300 font-bold px-1.5 py-0.5 rounded-md">
                                   You
@@ -349,7 +353,7 @@ export const UserManagementView: React.FC = () => {
                         <div className="flex items-center justify-end gap-1">
                           <button
                             type="button"
-                            disabled={isCurrent}
+                            disabled={isCurrent || (u.role === 'admin' && !currentUser?.isSuperAdmin)}
                             onClick={() => setUserToDelete(u)}
                             className={`p-1.5 rounded-lg transition-colors cursor-pointer ${
                               isCurrent
@@ -529,7 +533,7 @@ export const UserManagementView: React.FC = () => {
                     </span>
                   </label>
 
-                  <label
+                  {currentUser?.isSuperAdmin && <label
                     className={`flex flex-col p-3 rounded-xl border cursor-pointer transition-colors ${
                       role === 'admin'
                         ? 'bg-brand-50/70 border-brand-400 dark:bg-brand-950/40 dark:border-brand-600'
@@ -550,10 +554,11 @@ export const UserManagementView: React.FC = () => {
                       />
                     </div>
                     <span className="text-[11px] text-slate-500 dark:text-slate-400">
-                      Full access to administration dashboard, student registries, and Excel export.
+                      Manage news, lost and found, and website publications.
                     </span>
-                  </label>
+                  </label>}
                 </div>
+                {role === 'admin' && currentUser?.isSuperAdmin && <label className="mt-3 flex items-center gap-2 text-sm"><input type="checkbox" checked={isSuperAdmin} onChange={event => setIsSuperAdmin(event.target.checked)}/>Grant super administrator access, including administrator account creation</label>}
               </div>
 
               {/* Submit Buttons */}

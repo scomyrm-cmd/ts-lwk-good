@@ -32,6 +32,7 @@ import {
 } from "../../types/cms";
 import { copyFor } from "./copy";
 import { albumPhotos, previewFor } from "../../content/researchVisuals";
+import { schoolAlbum, schoolPhotos } from "../../content/schoolPhotos";
 import {
   AchievementsTimeline,
   ContentArtwork,
@@ -487,7 +488,7 @@ export function PublicSite() {
           {heading(rt.gallery, rt.galleryIntro)}
           <GalleryBrowser
             key={section}
-            items={site.items}
+            items={[schoolAlbum, ...schoolPhotos, ...site.items]}
             language={lang}
             onNavigate={navigate}
           />
@@ -836,13 +837,10 @@ export function PublicSite() {
       </div>
     </Reveal>
   );
-  const featuredAlbum = site.items.find((i) => i.slug === "galerie-ete-2026" && i.kind === "album");
   const heroPicture = site.settings.heroImage
     ? { url: site.settings.heroImage, alt: site.settings.heroAlt, credit: site.settings.heroCredit, source: site.settings.heroSource }
-    : featuredAlbum ? previewFor(featuredAlbum) : null;
-  const photoAlbums = ["galerie-ete-2026", "galerie-sante-2025", "galerie-prix-2025"]
-    .map((slug) => site.items.find((item) => item.slug === slug && item.kind === "album"))
-    .filter((item): item is ContentItem => Boolean(item && previewFor(item)));
+    : { url: schoolPhotos[0].cover, alt: schoolPhotos[0].alt, credit: schoolPhotos[0].credit, source: '' };
+  const photoAlbums = schoolPhotos;
   const home = () => (
     <>
       <section className="anwal-hero">
@@ -874,16 +872,16 @@ export function PublicSite() {
           </p>
           {heroPicture && (
             <figure className="anwal-mobile-hero-photo">
-              {site.settings.heroImage ? <img src={heroPicture.url} alt={tr(heroPicture.alt)} /> : <ContentArtwork item={featuredAlbum!} language={lang} />}
-              <figcaption>{heroPicture.credit} · <a href={heroPicture.source} target="_blank" rel="noopener noreferrer">{t.source}</a></figcaption>
+              <img src={heroPicture.url} alt={tr(heroPicture.alt)} />
+              <figcaption>{heroPicture.credit}{heroPicture.source && <> · <a href={heroPicture.source} target="_blank" rel="noopener noreferrer">{t.source}</a></>}</figcaption>
             </figure>
           )}
         </Reveal>
         <Reveal className="anwal-hero-stage" delay={0.07}>
           {heroPicture ? (
             <figure className="anwal-hero-editorial-photo">
-              {site.settings.heroImage ? <img src={heroPicture.url} alt={tr(heroPicture.alt)} fetchPriority="high" /> : <ContentArtwork item={featuredAlbum!} language={lang} />}
-              <figcaption><span>ANWAL / KHÉNIFRA</span><a href={heroPicture.source} target="_blank" rel="noopener noreferrer">{heroPicture.credit} <ArrowUpRight size={15} /></a></figcaption>
+              <img src={heroPicture.url} alt={tr(heroPicture.alt)} fetchPriority="high" />
+              <figcaption><span>ANWAL / KHÉNIFRA</span><span>{heroPicture.credit}</span></figcaption>
             </figure>
           ) : <div className="anwal-school-card"><div className="school-card-art" aria-hidden="true"><span>A</span><span>ن</span></div></div>}
         </Reveal>
@@ -937,8 +935,8 @@ export function PublicSite() {
           <div className="anwal-photo-story-grid">
             {photoAlbums.map((item) => (
               <article key={item.id}>
-                <A to={routeFor(item)}><ContentArtwork item={item} language={lang} /><strong>{tr(item.title)}</strong></A>
-                <span>{displayDate(item, lang)} · <a href={item.source} target="_blank" rel="noopener noreferrer">{item.credit} <ArrowUpRight size={13} /></a></span>
+                <A to="/gallery"><ContentArtwork item={item} language={lang} /><strong>{tr(item.title)}</strong></A>
+                <span>{item.credit}</span>
               </article>
             ))}
           </div>
@@ -1043,9 +1041,9 @@ export function PublicSite() {
             <ArrowUpRight size={17} />
           </A>
         </div>
-        <p className="gallery-preview-note">{rt.externalPhotos}</p>
+        <p className="gallery-preview-note">{identityCopy.photoIntro}</p>
         <GalleryBrowser
-          items={site.items}
+          items={[schoolAlbum, ...schoolPhotos, ...site.items]}
           language={lang}
           compact
           onNavigate={navigate}

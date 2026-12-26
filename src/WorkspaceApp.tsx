@@ -14,19 +14,20 @@ import { UserPortalView } from './components/portal/UserPortalView';
 import { Sidebar } from './components/layout/Sidebar';
 import { TopNavbar } from './components/layout/TopNavbar';
 import { GlobalSearchModal } from './components/layout/GlobalSearchModal';
-import { DashboardView } from './components/dashboard/DashboardView';
-import { StudentsView } from './components/students/StudentsView';
-import { AttendanceView } from './components/attendance/AttendanceView';
+
+
+
 import { LostFoundView } from './components/lostfound/LostFoundView';
 import { ActivityLogView } from './components/activity/ActivityLogView';
 import { SettingsView } from './components/settings/SettingsView';
-import { CampusAIView } from './components/ai/CampusAIView';
-import { CampusAIFloatingWidget } from './components/ai/CampusAIFloatingWidget';
-import { StudentModal } from './components/students/StudentModal';
+
+
+
 import { ItemModal } from './components/lostfound/ItemModal';
 import { UserManagementView } from './components/users/UserManagementView';
 import { ShieldAlert, ArrowLeft, LoaderCircle } from 'lucide-react';
 import { CampusBrand } from './components/common/WorkspaceUI';
+import { AdminHomeView } from './components/dashboard/AdminHomeView';
 
 const AccessDeniedView: React.FC<{ onReturnToPortal: () => void }> = ({ onReturnToPortal }) => {
   const { t } = useApp();
@@ -85,7 +86,6 @@ const MainLayout: React.FC = () => {
   const [mobileSidebarOpen, setMobileSidebarOpen] = useState(false);
 
   // Quick Action Modals
-  const [isAddStudentModalOpen, setIsAddStudentModalOpen] = useState(false);
   const [isReportItemModalOpen, setIsReportItemModalOpen] = useState(false);
 
   useEffect(() => {
@@ -170,11 +170,8 @@ const MainLayout: React.FC = () => {
   const adminTabs = [
     'content',
     'dashboard',
-    'students',
-    'attendance',
     'lostfound',
     'users',
-    'campus-ai',
     'activity',
     'settings',
   ];
@@ -198,7 +195,7 @@ const MainLayout: React.FC = () => {
 
         <main
           id="main-content"
-          className={`workspace-content flex-1 ${activeTab === 'campus-ai' ? 'workspace-chat-content' : ''}`}
+          className="workspace-content flex-1"
         >
           <AnimatePresence initial={false}>
             <motion.div
@@ -213,17 +210,9 @@ const MainLayout: React.FC = () => {
                 <AccessDeniedView onReturnToPortal={() => setActiveTab('dashboard')} />
               )}
               {activeTab === 'content' && <ContentManager />}
-              {activeTab === 'dashboard' && (
-                <DashboardView
-                  onOpenAddStudent={() => setIsAddStudentModalOpen(true)}
-                  onOpenReportItem={() => setIsReportItemModalOpen(true)}
-                />
-              )}
-              {activeTab === 'students' && <StudentsView />}
-              {activeTab === 'attendance' && <AttendanceView />}
+              {activeTab === 'dashboard' && <AdminHomeView onOpenReportItem={() => setIsReportItemModalOpen(true)} />}
               {activeTab === 'lostfound' && <LostFoundView />}
               {activeTab === 'users' && <UserManagementView />}
-              {activeTab === 'campus-ai' && <CampusAIView />}
               {activeTab === 'activity' && <ActivityLogView />}
               {activeTab === 'settings' && <SettingsView />}
             </motion.div>
@@ -236,12 +225,6 @@ const MainLayout: React.FC = () => {
       {/* Global Search Modal */}
       <GlobalSearchModal />
 
-      {/* Quick Action Student Modal */}
-      <StudentModal
-        isOpen={isAddStudentModalOpen}
-        onClose={() => setIsAddStudentModalOpen(false)}
-      />
-
       {/* Quick Action Found Item Modal */}
       <ItemModal
         isOpen={isReportItemModalOpen}
@@ -249,8 +232,6 @@ const MainLayout: React.FC = () => {
         reportType="found"
       />
 
-      {/* Floating Campus AI Assistant */}
-      <CampusAIFloatingWidget />
 
       <Toast message={toastMessage} />
     </div>

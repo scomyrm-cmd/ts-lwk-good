@@ -324,7 +324,9 @@ const date = (value: string, lang: Lang) =>
 const yearOf = (item: ContentItem) =>
   item.research?.year || Number(item.publishedAt.slice(0, 4));
 export const displayDate = (item: ContentItem, lang: Lang) =>
-  item.research
+  item.id.startsWith('anwal-school-')
+    ? { fr: 'Date de prise de vue non communiquée', ar: 'تاريخ التقاط الصورة غير متوفر', en: 'Photo date not supplied' }[lang]
+    : item.research
     ? localText(item.research.dateLabel, lang)
     : date(item.publishedAt, lang);
 
@@ -734,7 +736,7 @@ export function GalleryBrowser({
                     : t.gallery}
                 </span>
                 <span>
-                  {yearOf(item)}
+                  {item.id === 'anwal-school-album' ? { fr: 'Photos de l’établissement', ar: 'صور المؤسسة', en: 'School photos' }[language] : yearOf(item)}
                   {["disputed", "publication-only", "document-year"].includes(
                     item.research?.datePrecision || "",
                   )

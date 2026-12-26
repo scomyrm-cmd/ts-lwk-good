@@ -6,19 +6,12 @@ import {
   authUser, changePassword, emailField, getCurrentUser, hasSession, identityTaken, login, logout, newPassword, passwordHash,
   register, requireUser, revokeUserSessions, safeUser, setUpAdministrator, setupUsername, setUserLanguage, usernameField,
 } from '../src/server/auth.js';
-import { answerAssistant, deleteConversations, listConversations } from '../src/server/campusAssistant.js';
-import { DEFAULT_GEMINI_MODEL } from '../src/server/aiMultilingual.js';
-import { generateStudentsExcelWorkbook } from '../src/server/excelExport.js';
 import {
-  applyUpdates, attendanceStatuses, categories, getAdminState, isoDate, publicCatalog, publishReport, schoolDate, versionOf,
+  applyUpdates, categories, getAdminState, isoDate, publicCatalog, publishReport, schoolDate, versionOf,
 } from '../src/server/records.js';
-import { choice, digest, enforceLimit, field, guardRequest, HttpError, object } from '../src/server/security.js';
+import { choice, enforceLimit, field, guardRequest, HttpError, object } from '../src/server/security.js';
 import { addAuditEvent, mutateState, privatePath, readState, StorageFailure, storeReady, type Account, type SchoolState } from '../src/server/storage.js';
-import { attendanceFacts, indexAttendance } from '../src/server/studentFacts.js';
-import { attendanceEmailStatus, emailConfigured, enqueueAttendanceEmail, queueChangedAttendanceEmails, scheduleAttendanceEmails } from '../src/server/attendanceEmail.js';
-import { timingSafeEqual } from 'node:crypto';
-import { scanStudentDocument } from '../src/server/documentScanner.js';
-import { applyStudentProposal, prepareScan } from '../src/server/studentOperations.js';
+import { moderateReport } from '../src/server/reportModeration.js';
 
 const routes: Record<string, { methods: readonly string[]; bytes?: number }> = {
   health: { methods: ['GET'] },
@@ -31,8 +24,6 @@ const routes: Record<string, { methods: readonly string[]; bytes?: number }> = {
   'cms/settings': { methods: ['PUT'], bytes: 50_000 },
   'cms/roles': { methods: ['PUT'] },
   'cms/upload': { methods: ['POST'], bytes: 3_800_000 },
-  'cron/attendance-emails': { methods: ['GET'] },
-  'admin/attendance-emails': { methods: ['GET', 'POST'] },
   'auth/me': { methods: ['GET'] },
   'auth/login': { methods: ['POST'] },
   'auth/register': { methods: ['POST'] },
@@ -40,22 +31,13 @@ const routes: Record<string, { methods: readonly string[]; bytes?: number }> = {
   'auth/admin-setup': { methods: ['POST'] },
   'auth/password': { methods: ['POST'] },
   'admin/entry': { methods: ['GET', 'HEAD'] },
-  'user/reports': { methods: ['GET', 'POST'], bytes: 12_000 },
+  'user/reports': { methods: ['GET', 'POST'], bytes: 480_000 },
   'user/lost-found': { methods: ['GET'] },
   'user/preferences': { methods: ['PATCH'] },
-  'campus-ai': { methods: ['GET', 'POST'], bytes: 100_000 },
-  'admin/conversations': { methods: ['DELETE'] },
-  'admin/ai/scan': { methods: ['POST'], bytes: 3_800_000 },
-  'admin/ai/preview': { methods: ['POST'], bytes: 250_000 },
-  'admin/ai/apply': { methods: ['POST'], bytes: 750_000 },
   'admin/users': { methods: ['GET', 'POST'] },
   'admin/users/:id': { methods: ['DELETE', 'PATCH'] },
   'admin/reports': { methods: ['GET', 'PATCH'] },
   'admin/lost-found': { methods: ['GET', 'POST'], bytes: 4_000_000 },
-  'admin/students': { methods: ['GET', 'POST'], bytes: 4_000_000 },
-  'admin/students/index': { methods: ['GET'] },
-  'admin/students/save': { methods: ['POST'], bytes: 4_000_000 },
-  'admin/students/export-excel': { methods: ['POST'] },
   'admin/state': { methods: ['GET', 'PUT'], bytes: 4_000_000 },
 };
 
@@ -75,11 +57,14 @@ async function submitReport(req: VercelRequest, res: VercelResponse, account: Ac
     date: body.date ? isoDate(body.date) : schoolDate(db.settings?.timeZone),
     contact: field(body.contact, 200) || account.email,
   };
+  const imageUrl = await moderateReport({
+    text: Object.values(details).join(' | '), imageData: body.imageData,
+  });
 
   const report = await mutateState((live) => {
     const user = requireUser(req, live);
     const entry: UserReport = {
-      ...details, id: randomUUID(), userId: user.id, userEmail: user.email, userName: user.displayName,
+      ...details, imageUrl, id: randomUUID(), userId: user.id, userEmail: user.email, userName: user.displayName,
       status: 'pending', createdAt: new Date().toISOString(),
     };
     live.reports.unshift(entry);
@@ -114,11 +99,15 @@ async function createAccount(req: VercelRequest, res: VercelResponse) {
   const email = emailField(body.email);
   const displayName = field(body.displayName, 120, true);
   const role = choice(body.role, ['user', 'admin'] as const);
+  if (body.isSuperAdmin != null && typeof body.isSuperAdmin !== 'boolean') throw new HttpError(400, 'Invalid administrator permission');
+  const isSuperAdmin = body.isSuperAdmin === true;
+  if (isSuperAdmin && role !== 'admin') throw new HttpError(400, 'Super administrators must be administrators');
   const hash = await passwordHash(newPassword(body.password, role === 'admin'));
   const user = await adminMutation(req, (db, admin) => {
+    if ((role === 'admin' || isSuperAdmin) && !admin.isSuperAdmin) throw new HttpError(403, 'Only a super administrator may create administrators');
     if (username === setupUsername() || identityTaken(db, username, email)) throw new HttpError(409, 'Username or email is unavailable');
     const account: Account = {
-      id: randomUUID(), username, email, displayName, role, passwordHash: hash,
+      id: randomUUID(), username, email, displayName, role, isSuperAdmin, passwordHash: hash,
       createdAt: new Date().toISOString(), sessionVersion: 1,
     };
     db.users.push(account);
@@ -130,21 +119,27 @@ async function createAccount(req: VercelRequest, res: VercelResponse) {
 
 async function changeAccount(req: VercelRequest, res: VercelResponse, id: string) {
   const body = object(req.body);
-  if (Object.keys(body).some((key) => !['role', 'displayName', 'email', 'password'].includes(key))) {
+  if (Object.keys(body).some((key) => !['role', 'displayName', 'email', 'password', 'isSuperAdmin'].includes(key))) {
     throw new HttpError(400, 'Invalid account field');
   }
   const role = body.role == null ? undefined : choice(body.role, ['admin', 'user'] as const);
+  if (body.isSuperAdmin != null && typeof body.isSuperAdmin !== 'boolean') throw new HttpError(400, 'Invalid administrator permission');
   const name = body.displayName == null ? undefined : field(body.displayName, 120, true);
   const email = body.email == null ? undefined : emailField(body.email);
   const hash = body.password == null ? undefined : await passwordHash(newPassword(body.password, true));
   const user = await adminMutation(req, (db, admin) => {
     const target = db.users.find((account) => account.id === id && !account.disabledAt);
     if (!target) throw new HttpError(404, 'User not found');
+    if ((target.role === 'admin' || role === 'admin' || body.isSuperAdmin != null) && !admin.isSuperAdmin) throw new HttpError(403, 'Only a super administrator may manage administrators');
     const deleting = req.method === 'DELETE';
     if (target.id === admin.id && (deleting || role || hash)) throw new HttpError(400, 'Use your own account settings');
     if (target.role === 'admin' && (deleting || role === 'user') &&
       db.users.filter((account) => account.role === 'admin' && !account.disabledAt).length <= 1) {
       throw new HttpError(409, 'The last administrator must stay active');
+    }
+    if (target.isSuperAdmin && (deleting || role === 'user' || body.isSuperAdmin === false) &&
+      db.users.filter(user => user.role === 'admin' && user.isSuperAdmin && !user.disabledAt).length <= 1) {
+      throw new HttpError(409, 'The last super administrator must stay active');
     }
     if (deleting) {
       target.disabledAt = new Date().toISOString();
@@ -158,38 +153,14 @@ async function changeAccount(req: VercelRequest, res: VercelResponse, id: string
     if (name) target.displayName = name;
     if (email) target.email = email;
     if (hash) target.passwordHash = hash;
-    if (hash || (role && role !== target.role)) revokeUserSessions(db, target);
+    if (hash || (role && role !== target.role) || (body.isSuperAdmin != null && body.isSuperAdmin !== Boolean(target.isSuperAdmin))) revokeUserSessions(db, target);
     if (role) target.role = role;
+    if (body.isSuperAdmin != null) target.isSuperAdmin = body.isSuperAdmin === true;
+    if (target.role !== 'admin') target.isSuperAdmin = false;
     addAuditEvent(db, admin.id, 'account_updated');
     return safeUser(target);
   });
   return success(res, { user });
-}
-
-async function exportExcel(req: VercelRequest, res: VercelResponse, db: SchoolState, admin: Account) {
-  const body = object(req.body);
-  if (body.confirmed !== true) throw new HttpError(400, 'Confirm the export before downloading');
-  const filterClass = field(body.filterClass, 120) || 'all';
-  const filterStatus = body.filterStatus == null ? 'all' :
-    choice(body.filterStatus, ['all', 'unmarked', ...attendanceStatuses] as const);
-  const date = body.date ? isoDate(body.date) : schoolDate(db.settings?.timeZone);
-  const attendance = indexAttendance(db.attendance);
-  const students = db.students.filter((student) =>
-    (filterClass === 'all' || student.className === filterClass) &&
-    (filterStatus === 'all' || (attendance.get(student.studentId)?.get(date)?.status || 'unmarked') === filterStatus),
-  ).map((student) => {
-    const counts = attendanceFacts(attendance.get(student.studentId)?.values() ?? [], date);
-    return { ...student, todayStatus: counts.today, attendanceRatePercent: counts.rate, totalAbsences: counts.absent };
-  });
-  const buffer = await generateStudentsExcelWorkbook({
-    schoolName: db.schoolInfo?.name || 'Campus OS', exportedBy: admin.displayName, exportDate: date,
-    students, filterClass, filterStatus,
-  });
-  await adminMutation(req, (live, user) => addAuditEvent(live, user.id, 'student_export_xlsx'));
-  res.setHeader('Content-Type', 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet');
-  res.setHeader('Content-Disposition', 'attachment; filename="CampusOS_Students.xlsx"');
-  res.setHeader('X-Campus-Export-Count', String(students.length));
-  return res.status(200).send(buffer);
 }
 
 async function route(req: VercelRequest, res: VercelResponse) {
@@ -198,7 +169,10 @@ async function route(req: VercelRequest, res: VercelResponse) {
   const accountId = /^admin\/users\/([\w-]{1,120})$/.exec(name)?.[1];
   const key = accountId ? 'admin/users/:id' : name;
   const spec = Object.hasOwn(routes, key) ? routes[key] : undefined;
-  if (!spec) throw new HttpError(404, 'Unknown endpoint');
+  if (!spec) {
+    if (/^(?:admin\/(?:students(?:\/.*)?|attendance-emails|ai\/.*|conversations)|campus-ai|cron\/attendance-emails)$/.test(name)) throw new HttpError(410, 'Student and attendance features have been retired');
+    throw new HttpError(404, 'Unknown endpoint');
+  }
   if (!guardRequest(req, res, spec.methods, spec.bytes ?? 8192)) return;
   const method = req.method || 'GET';
 
@@ -206,20 +180,9 @@ async function route(req: VercelRequest, res: VercelResponse) {
 
   if (name === 'health') return res.status(200).json({
     status: 'ok', storageConfigured: storeReady(), aiConfigured: Boolean(process.env.GEMINI_API_KEY),
+    studentDataRetired: storeReady() ? Boolean((await readState()).studentDataRetiredAt) : false,
     storageMode: privatePath('state.json').includes('/previews/') ? 'isolated-preview' : 'production',
   });
-
-  if (name === 'cron/attendance-emails') {
-    const secret = process.env.CRON_SECRET;
-    const supplied = typeof req.headers.authorization === 'string' ? req.headers.authorization : '';
-    if (!secret || !timingSafeEqual(Buffer.from(digest(supplied)), Buffer.from(digest('Bearer ' + secret)))) {
-      throw new HttpError(401, 'Scheduler authorization required');
-    }
-    const notice = field(req.query.notice, 64);
-    if (notice && !/^[a-f0-9]{64}$/.test(notice)) throw new HttpError(400, 'Invalid attendance notice');
-    await scheduleAttendanceEmails(notice || undefined);
-    return success(res);
-  }
 
   if (name === 'admin/entry') {
     const user = await getCurrentUser(req);
@@ -257,50 +220,7 @@ async function route(req: VercelRequest, res: VercelResponse) {
     await enforceLimit(res, 'preferences', account.id, 40, 15 * 60_000);
     return setUserLanguage(req, res);
   }
-  if (name === 'campus-ai') {
-    return method === 'GET'
-      ? success(res, { configured: Boolean(process.env.GEMINI_API_KEY), model: process.env.GEMINI_MODEL?.trim() || DEFAULT_GEMINI_MODEL })
-      : answerAssistant(req, res, db, account);
-  }
-
   if (method !== 'GET') await enforceLimit(res, 'admin-write', account.id, 180, 15 * 60_000);
-  if (name === 'admin/ai/scan') return scanStudentDocument(req, res, db, account);
-  if (name === 'admin/ai/preview') {
-    if (db.settings?.aiAssistant?.enabled === false) throw new HttpError(403, 'Campus AI is disabled in settings');
-    const body = object(req.body);
-    return success(res, { proposal: prepareScan(db, body.rows, choice(body.mode, ['roster', 'attendance'] as const)) ?? null });
-  }
-  if (name === 'admin/ai/apply') {
-    const result = await adminMutation(req, (live, admin) => {
-      const applied = applyStudentProposal(live, admin, req.body);
-      return { ...applied, ...getAdminState(live, admin) };
-    });
-    if (result.queued) await scheduleAttendanceEmails();
-    return success(res, result);
-  }
-  if (name === 'admin/conversations') return deleteConversations(req, res);
-  if (name === 'admin/attendance-emails') {
-    if (method === 'GET') {
-      await scheduleAttendanceEmails();
-      return success(res, { configured: emailConfigured(), notifications: attendanceEmailStatus(db) });
-    }
-    const body = object(req.body);
-    const studentId = field(body.studentId, 120, true);
-    if (body.retry != null && typeof body.retry !== 'boolean') throw new HttpError(400, 'Invalid retry option');
-    if (body.confirmed != null && typeof body.confirmed !== 'boolean') throw new HttpError(400, 'Invalid confirmation');
-    const date = isoDate(body.date);
-    const job = await adminMutation(req, (live, admin) => {
-      const job = enqueueAttendanceEmail(live, studentId, date);
-      if (body.retry === true && (job.status === 'failed' || job.status === 'uncertain')) {
-        if (body.confirmed !== true) throw new HttpError(400, 'Confirm the retry after checking EmailJS history');
-        job.status = 'pending'; job.retryAt = Date.now(); job.error = undefined;
-        addAuditEvent(live, admin.id, 'attendance_email_retry');
-      }
-      return job;
-    });
-    await scheduleAttendanceEmails(job.id);
-    return success(res, { notification: job });
-  }
   if (name === 'admin/users') {
     return method === 'GET'
       ? success(res, { users: db.users.filter((user) => !user.disabledAt).map(safeUser) })
@@ -310,18 +230,6 @@ async function route(req: VercelRequest, res: VercelResponse) {
 
   if (name === 'admin/reports') {
     return method === 'GET' ? success(res, { reports: db.reports }) : updateReport(req, res);
-  }
-
-  if (name === 'admin/students/export-excel') return exportExcel(req, res, db, account);
-  if (name === 'admin/students' || name === 'admin/students/index' || name === 'admin/students/save') {
-    if (method === 'GET') return success(res, { students: db.students, lastSavedAt: db.studentsLastSaved, version: versionOf(db.students) });
-    const body = object(req.body);
-    const saved = await adminMutation(req, (live) => {
-      const versions = applyUpdates(live, { students: body.students }, { students: body.version });
-      live.studentsLastSaved = new Date().toISOString();
-      return { count: live.students.length, savedAt: live.studentsLastSaved, version: versions.students };
-    });
-    return success(res, saved);
   }
 
   if (name === 'admin/lost-found') {
@@ -334,17 +242,12 @@ async function route(req: VercelRequest, res: VercelResponse) {
 
   if (name === 'admin/state') {
     if (method === 'GET') return success(res, {
-      ...getAdminState(db, account), conversations: listConversations(db, account),
+      ...getAdminState(db, account),
     });
     const body = object(req.body);
     const saved = await adminMutation(req, (live, admin) => {
-      const previous = live.attendance;
-      const state = object(body.state);
-      const versions = applyUpdates(live, state, object(body.versions), admin);
-      const queued = Object.hasOwn(state, 'attendance') ? queueChangedAttendanceEmails(live, previous) : 0;
-      return { versions, queued };
+      return { versions: applyUpdates(live, object(body.state), object(body.versions), admin) };
     });
-    if (saved.queued) await scheduleAttendanceEmails();
     return success(res, { versions: saved.versions });
   }
 

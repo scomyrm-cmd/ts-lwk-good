@@ -45,6 +45,7 @@ interface AppContextType {
     location: string;
     date: string;
     contact?: string;
+    imageData?: string;
   }) => Promise<{ success: boolean; error?: string }>;
   fetchLostFoundFromServer: (signal?: AbortSignal) => Promise<void>;
 
@@ -65,6 +66,7 @@ interface AppContextType {
     password: string;
     displayName: string;
     role: 'admin' | 'user';
+    isSuperAdmin?: boolean;
   }) => Promise<{ success: boolean; error?: string; user?: AuthUser }>;
   deleteAdminUser: (userId: string) => Promise<{ success: boolean; error?: string }>;
 
@@ -247,7 +249,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
   const saveChain = useRef<Promise<void>>(Promise.resolve());
   const preferenceChain = useRef<Promise<void>>(Promise.resolve());
   const latestState = useRef<Record<string, unknown>>({});
-  latestState.current = { students, attendance, lostFoundItems, activities, notifications, adminProfile, schoolInfo, settings };
+  latestState.current = { lostFoundItems, activities, notifications, adminProfile, schoolInfo, settings };
 
   const [globalSearchOpen, setGlobalSearchOpen] = useState(false);
   const [toastMessage, setToastMessage] = useState<string | null>(null);
@@ -257,7 +259,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     if (initialPrompt) {
       setPendingAIPrompt(initialPrompt);
     }
-    setActiveTab('campus-ai');
+    setActiveTab('content');
   };
 
   const showToast = (msg: string) => {
@@ -542,6 +544,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     location: string;
     date: string;
     contact?: string;
+    imageData?: string;
   }): Promise<{ success: boolean; error?: string }> => {
     try {
       const res = await fetch('/api/user/reports', {
@@ -651,6 +654,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     password: string;
     displayName: string;
     role: 'admin' | 'user';
+    isSuperAdmin?: boolean;
   }): Promise<{ success: boolean; error?: string; user?: AuthUser }> => {
     try {
       const res = await fetch('/api/admin/users', {

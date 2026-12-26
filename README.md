@@ -1,6 +1,6 @@
 # Anwal Digital · Campus OS
 
-Public school website and editorial platform for Collège Anwal, Khénifra, built around the existing Campus OS school workspace. French is the default interface language; Arabic uses RTL and English is also available.
+Public school website and editorial platform for Collège Anwal, Khénifra, built around the school news and lost-and-found workspace. French is the default interface language; Arabic uses RTL and English is also available.
 
 The site identifies itself as an **independent demonstration** until a school administrator records official authorization in the site settings. School history, staff, contact details, clubs, achievements and events must be entered by authorized staff; no fictional school data is seeded.
 
@@ -16,7 +16,7 @@ npm run build
 npm run dev -- --host 127.0.0.1
 ```
 
-Vite serves frontend assets. API functions run on Vercel. Configure the names in `.env.example` privately in Vercel. The existing private Blob store, accounts, session secret, Gemini key and EmailJS configuration are reused. No credential reset is required by this update.
+Vite serves frontend assets. API functions run on Vercel. Configure the names in `.env.example` privately in Vercel. The existing private Blob store, accounts, session secret, and Gemini key are reused. No credential reset is required. Attendance mail is retired with the attendance feature.
 
 ## Public website
 
@@ -27,13 +27,13 @@ A publication has a stable URL such as `/journal/my-article`. Each translation c
 ## Publishing
 
 1. Sign in at `/admin/login` with an existing administrator account.
-2. Open **Gestion des publications** in the sidebar, or visit `/editor`.
+2. Open **Actualités Anwal** in the sidebar, or visit `/editor`.
 3. Choose a collection and create a draft. Enter the French, Arabic and English texts as available, a unique URL slug, category and approved public author signature.
 4. Add an uploaded image, audio episode or PDF. Videos use YouTube links. Files are limited to 2.5 MB after image optimization. Images are converted to WebP and re-encoded server-side without EXIF metadata.
 5. Preview the content. The text editor supports headings, bold text and lists. Campus AI can propose text, translations or summaries; its output remains an unsaved draft for human review.
 6. Confirm publication rights, school authorization and consent for identifiable people before publishing. Scheduled items become visible when their publication time arrives. Expired and archived items remain private.
 
-Teachers and student journalists can save drafts and submit their own work. Editors and website administrators can review and publish. These editorial permissions do **not** grant access to student records. Existing Campus OS administrators retain their school management access.
+Teachers and student journalists can save drafts and submit their own work. Editors and website administrators can review and publish. These editorial permissions do **not** grant access to school account management. Super administrators can create additional super administrators in the Accounts tab; ordinary administrators cannot grant administrator access.
 
 The site settings editor manages the hero, introduction, translations, contact details, official status and navigation visibility. Create school presentation pages for history, facilities, regulations, principal's message and other approved information; the same workflow manages staff profiles, clubs, events, resources, albums and announcements. Categories are entered per item and become available in public filters.
 
@@ -41,18 +41,17 @@ All writes use an optimistic version check. If another device saves first, refre
 
 ## Data and privacy
 
-The existing `state.json` school records and accounts are preserved. Editorial content uses a new private `cms.json` object in the same environment-specific storage namespace, with private files under `media/`. The new object is initialized lazily; no destructive migration or student import is performed.
+A one-time migration on the first API state read permanently clears student lists, attendance records, absence email jobs, student AI conversations, student-linked activity and notification history, and class groups from the current private `state.json`. It preserves user accounts, sessions, lost-and-found reports, and the lost-and-found catalog. The old student, attendance, document scan, and absence mail endpoints return HTTP 410, and the attendance cron is removed. This migration is irreversible in the current server state; external backups and provider retention are outside the app's control.
+
+Student lost-and-found reports are screened by Gemini on the server before saving. Optional item photos (JPEG/PNG/WebP, 320 KB source limit) are decoded and re-encoded as WebP without metadata, then screened with the report text. Unsafe reports are rejected without entering the admin queue; if screening is unavailable, submissions pause with a retry message. Clean reports await administrator review. The school photos in `public/images/anwal-*.webp` were supplied by the user with publication permission and appear on the homepage and in the gallery. Editorial content remains in the private `cms.json` object.
 
 The public API returns only visible published/scheduled content and public site settings. It excludes draft content, internal owner IDs, revisions, roles, school records and parent contacts. Media is served only when attached to a visible publication/hero or requested by an authorized contributor. Private APIs continue to validate cookie sessions on the server. Public AI receives only published titles, summaries and site information and has no write tools.
 
 Language/theme preferences are the only new values stored in localStorage. No school data, passwords or permissions are stored there. No service worker caches private records.
 
-## Photograph and references
+## Photographs and references
 
-`public/images/anwal-facade.webp` is a small architectural crop from Al3omk's report dated 28 March 2022:
-https://al3omk.com/735370.html
-
-The crop shows the building only; the identifiable pupils in the original are excluded. It is credited and linked on the homepage and in the gallery. The original full image is not distributed with the project. The photograph documents a detail from 2022, not the school's present condition or a complete campus view. Replace or remove it through editorial management if needed.
+Three school photos supplied with publication permission show the courtyard and entrance. No capture dates were supplied, so the gallery does not assign event dates to them. Earlier press photos remain linked to their original publishers where shown.
 
 Structure was informed by the school presentation, journalism, television and radio sections at the user-provided examples:
 - https://elhassanedakhil.wixsite.com/clubmedia

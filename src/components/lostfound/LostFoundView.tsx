@@ -559,14 +559,14 @@ export const LostFoundView: React.FC = () => {
                         </button>
                       )}
 
-                      <button
+                      {report.status !== 'found' && <button
                         type="button"
                         onClick={() => updateAdminReportStatus(report.id, 'reviewed', undefined, true)}
                         className="px-2.5 py-1 text-xs font-semibold rounded-lg bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 cursor-pointer transition-colors"
                         title="Ensure item is in official catalog inventory"
                       >
                         Add to Official Catalog
-                      </button>
+                      </button>}
                     </div>
                   </div>
                 </div>

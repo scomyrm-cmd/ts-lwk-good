@@ -1,7 +1,7 @@
 import { GoogleGenAI } from '@google/genai';
 import type { VercelRequest, VercelResponse } from '@vercel/node';
 import { readCms } from './cms.js';
-import { DEFAULT_GEMINI_MODEL, detectLanguage, languageNames } from './aiMultilingual.js';
+import { detectLanguage, languageNames } from './aiMultilingual.js';
 import { choice, enforceLimit, field, HttpError, object } from './security.js';
 import type { SchoolState } from './storage.js';
 
@@ -79,7 +79,7 @@ export async function answerSuperAdmin(req: VercelRequest, res: VercelResponse, 
   let answer;
   try {
     answer = await new GoogleGenAI({ apiKey: process.env.GEMINI_API_KEY }).models.generateContent({
-      model: DEFAULT_GEMINI_MODEL, contents,
+      model: process.env.GEMINI_MODEL?.trim() || 'gemini-2.5-flash', contents,
       config: { responseMimeType: 'application/json', maxOutputTokens: 2800, httpOptions: { timeout: 30000 }, systemInstruction: instruction },
     });
   } catch {

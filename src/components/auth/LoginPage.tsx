@@ -1,5 +1,5 @@
 import { useEffect, useState, type FormEvent } from 'react';
-import { AlertCircle, ArrowLeft, ArrowRight, ClipboardCheck, Eye, EyeOff, GraduationCap, LoaderCircle, Moon, PackageSearch, ShieldCheck, Sparkles, Sun } from 'lucide-react';
+import { AlertCircle, ArrowLeft, ArrowRight, Eye, EyeOff, GraduationCap, LoaderCircle, Moon, Newspaper, PackageSearch, ShieldCheck, Sparkles, Sun } from 'lucide-react';
 import { useApp } from '../../context/AppContext';
 import { motion } from 'motion/react';
 import { CampusBrand, LanguageControl } from '../common/WorkspaceUI';
@@ -106,11 +106,11 @@ export function LoginPage() {
           <p className="auth-editorial-description">{t.workspaceDescription}</p>
         </div>
         <div className="auth-art" aria-hidden="true">
-          <span className="auth-float-card"><ClipboardCheck size={26} /></span>
+          <span className="auth-float-card"><Newspaper size={26} /></span>
           <CampusIllustration />
           <span className="auth-float-card"><PackageSearch size={25} /></span>
         </div>
-        <div className="auth-feature-row"><span><ClipboardCheck size={13} />{t.navAttendance}</span><span><GraduationCap size={14} />{t.navStudents}</span><span><Sparkles size={13} />{t.navCampusAI}</span></div>
+        <div className="auth-feature-row"><span><Newspaper size={13} />{{fr:'Actualités',ar:'الأخبار',en:'News'}[settings.language]}</span><span><PackageSearch size={14} />{t.navLostFound}</span><span><Sparkles size={13} />{t.navCampusAI}</span></div>
       </aside>
 
       <div className="auth-main">

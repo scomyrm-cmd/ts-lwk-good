@@ -183,6 +183,13 @@ export function applyUpdates(db: SchoolState, updates: Record<string, unknown>, 
     const value = updates[key];
     switch (key) {
       case 'lostFoundItems':
+        if (Array.isArray(value) && value.some((entry) => {
+          if (!entry || typeof entry !== 'object') return false;
+          const row = entry as Record<string, unknown>;
+          const before = db.lostFoundItems.find(item => item.id === row.id);
+          return before?.source === 'student_report' && before.status !== 'found' && row.status === 'found' &&
+            db.reports.some(report => report.id === row.id && report.type === 'lost');
+        })) throw new HttpError(400, 'Use Mark found & email reporter for submitted lost items');
         db.lostFoundItems = validatedList(value, db.lostFoundItems, lostFoundItem);
         break;
       case 'activities':

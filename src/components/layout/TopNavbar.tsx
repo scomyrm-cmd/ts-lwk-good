@@ -46,6 +46,7 @@ export function TopNavbar({ mobileOpen, onOpenMobile }: TopNavbarProps) {
     users: t.navUsers,
     activity: t.navActivity,
     settings: t.navSettings,
+    'campus-ai': 'Campus AI',
   };
   const openSettings = (profile: boolean) => {
     setActiveTab('settings');

@@ -65,3 +65,21 @@ No reference-site branding or articles were copied.
 The existing Vite project on Vercel is used. `vercel.json` routes public/private frontend pages to the SPA and API paths to the existing server function. CSP allows only the privacy-enhanced YouTube player for embedded video. Existing deployment protection remains in force.
 
 The sitemap contains public section URLs; publication-specific metadata is applied in the browser. Full server-rendered article metadata and automatic article sitemap entries are future SEO improvements. Audio/file uploads are intended for short episodes and small worksheets; large recordings need a dedicated upload/storage workflow. There is no streaming radio service or 360° tour engine: the radio supports on-demand episodes, and the tour section displays approved photo/page content. Unpublished school information and media must be supplied by the school.
+# Super administrator assistant and found-item email
+
+Campus AI is available to super administrators in the admin workspace. It reads the
+retained account, publication, lost-and-found, and submitted-report records; it does
+not reopen the deleted student register or attendance. Record changes appear as a
+proposal and require an administrator to confirm before the existing server routes
+validate and save them. Passwords and sessions are excluded from AI context.
+
+The **Mark found & email reporter** action on a submitted lost report sends a
+French collection notice to the reporter's current account email through EmailJS.
+To reuse the former absence template, replace its entire body with
+`{{found_message}}`, its subject with `{{notification_subject}}`, and its recipient
+with `{{to_email}}`, then set `EMAILJS_FOUND_TEMPLATE_READY=true` in Vercel
+production. Alternatively set `EMAILJS_FOUND_TEMPLATE_ID` to a separate template.
+EmailJS service, public key, and private key stay in server environment variables.
+Delivery status is recorded with the report; uncertain sends are never retried
+automatically to avoid sending duplicates.
+

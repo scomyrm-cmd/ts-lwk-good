@@ -36,6 +36,13 @@ export type AttendanceEmail = {
   sentAt?: string;
   retryAt?: number;
 };
+export type FoundNotice = {
+  reportId: string;
+  recipient: string;
+  status: 'pending' | 'sending' | 'sent' | 'failed' | 'uncertain';
+  updatedAt: string;
+  error?: string;
+};
 
 export interface SchoolState {
   users: Account[];
@@ -55,6 +62,7 @@ export interface SchoolState {
   usedAdminSetupCodes?: string[];
   auditEvents: Array<{ actorId: string; at: string; type: string }>;
   attendanceEmails: AttendanceEmail[];
+  foundNotices?: FoundNotice[];
   aiOperations?: Array<{ id: string; actorId: string; hash: string; at: string }>;
   emailDispatch?: { owner: string; expiresAt: number; nextSendAt: number };
   studentDataRetiredAt?: string;
@@ -62,7 +70,7 @@ export interface SchoolState {
 
 const emptyState = (): SchoolState => ({
   users: [], reports: [], students: [], lostFoundItems: [], attendance: [], activities: [],
-  notifications: [], conversations: [], sessions: [], auditEvents: [], attendanceEmails: [],
+  notifications: [], conversations: [], sessions: [], auditEvents: [], attendanceEmails: [], foundNotices: [],
 });
 
 export function storeReady() {

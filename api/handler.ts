@@ -12,6 +12,8 @@ import {
 import { choice, enforceLimit, field, guardRequest, HttpError, object } from '../src/server/security.js';
 import { addAuditEvent, mutateState, privatePath, readState, StorageFailure, storeReady, type Account, type SchoolState } from '../src/server/storage.js';
 import { moderateReport } from '../src/server/reportModeration.js';
+import { answerSuperAdmin } from '../src/server/superAdminAssistant.js';
+import { deliverFoundNotice, foundEmailConfigured, queueFoundNotice } from '../src/server/foundNotice.js';
 
 const routes: Record<string, { methods: readonly string[]; bytes?: number }> = {
   health: { methods: ['GET'] },
@@ -37,8 +39,10 @@ const routes: Record<string, { methods: readonly string[]; bytes?: number }> = {
   'admin/users': { methods: ['GET', 'POST'] },
   'admin/users/:id': { methods: ['DELETE', 'PATCH'] },
   'admin/reports': { methods: ['GET', 'PATCH'] },
+  'admin/reports/found': { methods: ['POST'] },
   'admin/lost-found': { methods: ['GET', 'POST'], bytes: 4_000_000 },
   'admin/state': { methods: ['GET', 'PUT'], bytes: 4_000_000 },
+  'campus-ai': { methods: ['POST'], bytes: 20_000 },
 };
 
 const success = (res: VercelResponse, data = {}) => res.status(200).json({ success: true, ...data });
@@ -82,7 +86,12 @@ async function updateReport(req: VercelRequest, res: VercelResponse) {
   const report = await adminMutation(req, (db, admin) => {
     const entry = db.reports.find((candidate) => candidate.id === id);
     if (!entry) throw new HttpError(404, 'Report not found');
+    if (entry.status === 'found' && !['resolved'].includes(status)) throw new HttpError(400, 'A found item can only be resolved after collection');
     entry.status = status;
+    if (status === 'resolved' && db.foundNotices?.some(n => n.reportId === id)) {
+      const item = db.lostFoundItems.find(i => i.id === id);
+      if (item) item.status = 'claimed';
+    }
     if (body.adminNotes != null) entry.adminNotes = field(body.adminNotes, 1000);
     if (body.publish) {
       publishReport(db, entry);
@@ -91,6 +100,28 @@ async function updateReport(req: VercelRequest, res: VercelResponse) {
     return entry;
   });
   return success(res, { report });
+}
+
+async function markReportFound(req: VercelRequest, res: VercelResponse) {
+  const id = field(object(req.body).id, 120, true);
+  if (!foundEmailConfigured()) throw new HttpError(503, 'The found-item email template is not configured yet');
+  const result = await adminMutation(req, (db, admin) => {
+    const report = db.reports.find(r => r.id === id);
+    if (!report) throw new HttpError(404, 'Report not found');
+    if (report.type !== 'lost' || ['resolved', 'claimed'].includes(report.status)) throw new HttpError(400, 'Choose an open lost-item report');
+    const notice = queueFoundNotice(db, report);
+    if (report.status !== 'found') {
+      report.status = 'found';
+      const item = db.lostFoundItems.find(i => i.id === id);
+      if (item) item.status = 'found';
+      addAuditEvent(db, admin.id, 'lost_item_found');
+    }
+    return { report, status: notice.status };
+  });
+  if (result.status === 'pending') await deliverFoundNotice(id);
+  const updated = await readState();
+  const notice = updated.foundNotices?.find(n => n.reportId === id);
+  return success(res, { report: updated.reports.find(r => r.id === id), notice });
 }
 
 async function createAccount(req: VercelRequest, res: VercelResponse) {
@@ -170,7 +201,7 @@ async function route(req: VercelRequest, res: VercelResponse) {
   const key = accountId ? 'admin/users/:id' : name;
   const spec = Object.hasOwn(routes, key) ? routes[key] : undefined;
   if (!spec) {
-    if (/^(?:admin\/(?:students(?:\/.*)?|attendance-emails|ai\/.*|conversations)|campus-ai|cron\/attendance-emails)$/.test(name)) throw new HttpError(410, 'Student and attendance features have been retired');
+    if (/^(?:admin\/(?:students(?:\/.*)?|attendance-emails|ai\/.*|conversations)|cron\/attendance-emails)$/.test(name)) throw new HttpError(410, 'Student and attendance features have been retired');
     throw new HttpError(404, 'Unknown endpoint');
   }
   if (!guardRequest(req, res, spec.methods, spec.bytes ?? 8192)) return;
@@ -180,6 +211,7 @@ async function route(req: VercelRequest, res: VercelResponse) {
 
   if (name === 'health') return res.status(200).json({
     status: 'ok', storageConfigured: storeReady(), aiConfigured: Boolean(process.env.GEMINI_API_KEY),
+    foundEmailConfigured: foundEmailConfigured(),
     studentDataRetired: storeReady() ? Boolean((await readState()).studentDataRetiredAt) : false,
     storageMode: privatePath('state.json').includes('/previews/') ? 'isolated-preview' : 'production',
   });
@@ -210,6 +242,11 @@ async function route(req: VercelRequest, res: VercelResponse) {
   }
   const account = requireUser(req, db, name.startsWith('admin/') || name === 'campus-ai');
 
+  if (name === 'campus-ai') {
+    if (!account.isSuperAdmin) throw new HttpError(403, 'Super administrator permission required');
+    return answerSuperAdmin(req, res, db, account.id);
+  }
+
   if (name === 'user/lost-found') return success(res, { items: publicCatalog(db) });
   if (name === 'user/reports') {
     return method === 'GET'
@@ -229,8 +266,9 @@ async function route(req: VercelRequest, res: VercelResponse) {
   if (accountId) return changeAccount(req, res, accountId);
 
   if (name === 'admin/reports') {
-    return method === 'GET' ? success(res, { reports: db.reports }) : updateReport(req, res);
+    return method === 'GET' ? success(res, { reports: db.reports.map(r => ({...r, foundEmailStatus: db.foundNotices?.find(n => n.reportId === r.id)?.status})) }) : updateReport(req, res);
   }
+  if (name === 'admin/reports/found') return markReportFound(req, res);
 
   if (name === 'admin/lost-found') {
     if (method === 'GET') return success(res, { items: db.lostFoundItems, version: versionOf(db.lostFoundItems) });

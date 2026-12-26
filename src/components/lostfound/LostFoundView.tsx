@@ -39,6 +39,7 @@ export const LostFoundView: React.FC = () => {
     fetchAdminReports,
     fetchLostFoundFromServer,
     updateAdminReportStatus,
+    markLostReportFound,
     settings,
     t,
   } = useApp();
@@ -464,7 +465,7 @@ export const LostFoundView: React.FC = () => {
 
                       <span
                         className={`px-2 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider ${
-                          report.status === 'resolved'
+                          report.status === 'resolved' || report.status === 'found'
                             ? 'bg-emerald-100 text-emerald-800 dark:bg-emerald-950 dark:text-emerald-300'
                             : report.status === 'reviewed'
                             ? 'bg-brand-100 text-brand-800 dark:bg-brand-950 dark:text-brand-300'
@@ -530,7 +531,7 @@ export const LostFoundView: React.FC = () => {
                     </span>
 
                     <div className="flex items-center gap-2">
-                      {report.status !== 'reviewed' && report.status !== 'resolved' && (
+                      {report.status !== 'reviewed' && report.status !== 'resolved' && report.status !== 'found' && (
                         <button
                           type="button"
                           onClick={() => updateAdminReportStatus(report.id, 'reviewed')}
@@ -540,7 +541,15 @@ export const LostFoundView: React.FC = () => {
                         </button>
                       )}
 
-                      {report.status !== 'resolved' && (
+                      {report.type === 'lost' && report.status !== 'found' && report.status !== 'resolved' && report.status !== 'claimed' && (
+                        <button type="button" onClick={() => void markLostReportFound(report.id)}
+                          className="px-2.5 py-1 text-xs font-semibold rounded-lg bg-emerald-700 hover:bg-emerald-800 text-white cursor-pointer transition-colors">
+                          Mark found &amp; email reporter
+                        </button>
+                      )}
+                      {report.status === 'found' && <span className="text-xs text-emerald-700 dark:text-emerald-300">Email: {report.foundEmailStatus || 'checking'}</span>}
+
+                      {report.status !== 'resolved' && report.status !== 'claimed' && (
                         <button
                           type="button"
                           onClick={() => updateAdminReportStatus(report.id, 'resolved')}

@@ -28,6 +28,7 @@ import { UserManagementView } from './components/users/UserManagementView';
 import { ShieldAlert, ArrowLeft, LoaderCircle } from 'lucide-react';
 import { CampusBrand } from './components/common/WorkspaceUI';
 import { AdminHomeView } from './components/dashboard/AdminHomeView';
+import { SuperAdminAIView } from './components/ai/SuperAdminAIView';
 
 const AccessDeniedView: React.FC<{ onReturnToPortal: () => void }> = ({ onReturnToPortal }) => {
   const { t } = useApp();
@@ -174,6 +175,7 @@ const MainLayout: React.FC = () => {
     'users',
     'activity',
     'settings',
+    ...(currentUser.isSuperAdmin ? ['campus-ai'] : []),
   ];
   const isValidAdminTab = adminTabs.includes(activeTab);
 
@@ -215,6 +217,7 @@ const MainLayout: React.FC = () => {
               {activeTab === 'users' && <UserManagementView />}
               {activeTab === 'activity' && <ActivityLogView />}
               {activeTab === 'settings' && <SettingsView />}
+              {activeTab === 'campus-ai' && currentUser.isSuperAdmin && <SuperAdminAIView />}
             </motion.div>
           </AnimatePresence>
         </main>

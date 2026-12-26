@@ -197,7 +197,8 @@ export interface UserReport {
   location: string;
   date: string;
   contact: string;
-  status: 'pending' | 'reviewed' | 'resolved' | 'claimed';
+  status: 'pending' | 'reviewed' | 'found' | 'resolved' | 'claimed';
   adminNotes?: string;
+  foundEmailStatus?: 'pending' | 'sending' | 'sent' | 'failed' | 'uncertain';
   createdAt: string;
 }

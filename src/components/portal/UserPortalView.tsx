@@ -562,14 +562,14 @@ export const UserPortalView: React.FC = () => {
                     <div className="flex sm:flex-col items-center sm:items-end justify-between sm:justify-center gap-2 shrink-0">
                       <span
                         className={`text-xs font-semibold px-2.5 py-1 rounded-full ${
-                          report.status === 'resolved' || report.status === 'claimed'
+                          report.status === 'resolved' || report.status === 'claimed' || report.status === 'found'
                             ? 'bg-emerald-100 text-emerald-800 dark:bg-emerald-950 dark:text-emerald-300'
                             : report.status === 'reviewed'
                             ? 'bg-brand-100 text-brand-800 dark:bg-brand-950 dark:text-brand-300'
                             : 'bg-amber-100 text-amber-800 dark:bg-amber-950 dark:text-amber-300'
                         }`}
                       >
-                        {report.status === 'resolved' || report.status === 'claimed'
+                        {report.status === 'found' ? 'Found — collect from the administration' : report.status === 'resolved' || report.status === 'claimed'
                           ? 'Resolved & Claimed'
                           : report.status === 'reviewed'
                           ? 'Verified by Admin'

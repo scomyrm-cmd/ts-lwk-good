@@ -37,6 +37,7 @@ interface AppContextType {
   fetchUserReports: () => Promise<void>;
   fetchAdminReports: () => Promise<void>;
   updateAdminReportStatus: (reportId: string, status: 'pending' | 'reviewed' | 'resolved', notes?: string, publish?: boolean) => Promise<{ success: boolean; error?: string }>;
+  markLostReportFound: (reportId: string) => Promise<{ success: boolean; error?: string }>;
   submitUserReport: (data: {
     type: 'lost' | 'found';
     title: string;
@@ -259,7 +260,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     if (initialPrompt) {
       setPendingAIPrompt(initialPrompt);
     }
-    setActiveTab('content');
+    setActiveTab('campus-ai');
   };
 
   const showToast = (msg: string) => {
@@ -509,6 +510,22 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
       const message = error instanceof Error ? error.message : 'Report update failed';
       showToast(message);
       return { success: false, error: message };
+    }
+  };
+
+  const markLostReportFound = async (reportId: string) => {
+    try {
+      const res = await fetch('/api/admin/reports/found', { method:'POST',headers:{'Content-Type':'application/json'},
+        body:JSON.stringify({id:reportId}) });
+      const result = await parseApi(res);
+      if (!res.ok || !result.success) throw new Error(result.error || 'Could not mark this item found');
+      await fetchAdminReports(); await fetchLostFoundFromServer();
+      showToast(result.notice?.status === 'sent' ? 'Found item notice sent to the reporter.' :
+        `Item marked found. Email status: ${result.notice?.status || 'unavailable'}. Check EmailJS history before retrying.`);
+      return {success:true};
+    } catch (error) {
+      const message = error instanceof Error ? error.message : 'Could not mark this item found';
+      showToast(message); return {success:false,error:message};
     }
   };
 
@@ -1144,6 +1161,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
         fetchUserReports,
         fetchAdminReports,
         updateAdminReportStatus,
+        markLostReportFound,
         fetchLostFoundFromServer,
         submitUserReport,
         exportStudentsToExcel,

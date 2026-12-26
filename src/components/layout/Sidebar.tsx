@@ -9,6 +9,7 @@ import {
   LogOut,
   PackageSearch,
   Settings,
+  Sparkles,
   UserCog,
   X,
 } from 'lucide-react';
@@ -21,7 +22,7 @@ interface SidebarProps {
 }
 
 export function Sidebar({ mobileOpen, onCloseMobile }: SidebarProps) {
-  const { activeTab, setActiveTab, adminProfile, logout, t, schoolInfo, settings } = useApp();
+  const { activeTab, setActiveTab, adminProfile, logout, t, schoolInfo, settings, currentUser } = useApp();
   const drawer = useDialogMotion(mobileOpen, true);
 
   useEffect(() => {
@@ -50,6 +51,7 @@ export function Sidebar({ mobileOpen, onCloseMobile }: SidebarProps) {
       label: t.workspaceTools,
       items: [
         { id: 'users', label: t.navUsers, icon: UserCog },
+        ...(currentUser?.isSuperAdmin ? [{ id: 'campus-ai', label: 'Campus AI', icon: Sparkles }] : []),
         { id: 'activity', label: t.navActivity, icon: History },
         { id: 'settings', label: t.navSettings, icon: Settings },
       ],

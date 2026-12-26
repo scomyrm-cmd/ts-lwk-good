@@ -53,7 +53,7 @@ export const researchLabels = {
     school: "Vie scolaire & formation",
     openGallery: "Ouvrir la galerie originale",
     externalPhotos:
-      "Aperçus chargés depuis les éditeurs de presse, avec crédit et lien vers chaque article original.",
+      "Photos de l’établissement partagées avec autorisation ; archives de presse liées à leurs éditeurs.",
     pressGallery: "Galerie de presse",
     shared: "Événement partagé",
     sharedNote:
@@ -142,7 +142,7 @@ export const researchLabels = {
     school: "الحياة المدرسية والتكوين",
     openGallery: "افتح المعرض الأصلي",
     externalPhotos:
-      "تُعرض معاينات الصور من مواقع ناشريها مع نسبتها إليهم وروابط المقالات الأصلية.",
+      "صور المؤسسة منشورة بإذن، وترتبط صور الأرشيف الصحفي بمصادرها الأصلية.",
     pressGallery: "معرض صحفي",
     shared: "حدث مشترك",
     sharedNote:
@@ -233,7 +233,7 @@ export const researchLabels = {
     school: "School life & teacher development",
     openGallery: "Open original gallery",
     externalPhotos:
-      "Previews load from press publishers, with credits and links to the original articles.",
+      "School photographs shared with permission; press archives link to their publishers.",
     pressGallery: "Press gallery",
     shared: "Shared event",
     sharedNote:
@@ -756,14 +756,14 @@ export function GalleryBrowser({
                     ? ` · ${t.photoRefs}: ${item.research.imageIds.length}`
                     : ""}
                 </small>
-                <a
+                {item.id !== 'anwal-school-album' && <a
                   href={item.source || contentPath(item)}
                   target={item.source ? "_blank" : undefined}
                   rel={item.source ? "noopener noreferrer" : undefined}
                 >
                   {item.source ? t.source : t.collection}
                   <ExternalLink size={14} />
-                </a>
+                </a>}
               </div>
             </div>
           </article>
@@ -838,7 +838,9 @@ export function GalleryBrowser({
                 <p>{displayDate(current, language)}</p>
                 <small>
                   {current.credit} ·{" "}
-                  {current.research?.scope === "shared"
+                  {current.id.startsWith('anwal-school-')
+                    ? { fr: 'Collège Anwal', ar: 'إعدادية أنوال', en: 'Anwal Middle School' }[language]
+                    : current.research?.scope === "shared"
                     ? t.shared
                     : t.schoolScope}
                 </small>
@@ -846,7 +848,7 @@ export function GalleryBrowser({
                   {current.research &&
                     localText(current.research.accuracyNote, language)}
                 </p>
-                <a
+                {!current.id.startsWith('anwal-school-') && <a
                   href={contentPath(current)}
                   onClick={(e) => {
                     if (!e.ctrlKey && !e.metaKey) {
@@ -858,7 +860,7 @@ export function GalleryBrowser({
                 >
                   {t.read}
                   <ArrowUpRight size={15} />
-                </a>
+                </a>}
                 {current.source && (
                   <a href={current.source} target="_blank" rel="noopener noreferrer">
                     {t.source}

@@ -9,14 +9,14 @@ import './cms.css';
 
 type Access = { role: string; publish: boolean; settings: boolean; contribute: boolean };
 type Data = Pick<CmsState,'version'|'items'|'settings'|'media'|'revisions'|'audit'|'roles'> & { access:Access };
-const freshItem = (kind:ContentKind='article'):ContentItem=>({id:'',slug:'',kind,status:'draft',title:text3(),summary:text3(),body:text3(),category:'',cover:'',alt:text3(),media:'',source:'',credit:'',author:'',ownerId:'',clubId:'',albumId:'',grade:'',subject:'',location:'',startsAt:'',endsAt:'',publishedAt:'',expiresAt:'',featured:false,priority:'normal',consent:false,updatedAt:'',revision:0,seoTitle:text3(),seoDescription:text3()});
+const freshItem = (kind:ContentKind='news'):ContentItem=>({id:'',slug:'',kind,status:'draft',title:text3(),summary:text3(),body:text3(),category:'',cover:'',alt:text3(),media:'',source:'',credit:'',author:'',ownerId:'',clubId:'',albumId:'',grade:'',subject:'',location:'',startsAt:'',endsAt:'',publishedAt:'',expiresAt:'',featured:false,priority:'normal',consent:false,updatedAt:'',revision:0,seoTitle:text3(),seoDescription:text3()});
 export const cmsNames={fr:['Articles','Actualités','Annonces','Événements','Clubs','Anwal TV','Radio & podcasts','Albums','Photographies','Ressources','Pages du collège','Équipe','Palmarès'],ar:['المقالات','المستجدات','الإعلانات','الأنشطة','الأندية','تلفزة أنوال','الإذاعة والبودكاست','الألبومات','الصور','الموارد','صفحات المؤسسة','الفريق','الإنجازات'],en:['Articles','News','Announcements','Events','Clubs','Anwal TV','Radio & podcasts','Albums','Photographs','Resources','School pages','Staff','Achievements']};
 const statusNames={fr:['Brouillon','Soumis à validation','Approuvé','Programmé','Publié','Archivé','Refusé'],ar:['مسودة','بانتظار المراجعة','مقبول','مجدول','منشور','مؤرشف','مرفوض'],en:['Draft','Submitted','Approved','Scheduled','Published','Archived','Rejected']};
 export function ContentManager(){
  const {settings:appSettings,users,fetchAdminUsers,currentUser}=useApp();const lang=appSettings.language;
  const l=(fr:string,ar:string,en:string)=>({fr,ar,en})[lang];
  const [data,setData]=useState<Data|null>(null);const [error,setError]=useState('');const [notice,setNotice]=useState('');const [busy,setBusy]=useState(false);
- const [panel,setPanel]=useState('content');const [kind,setKind]=useState<ContentKind>('article');const [statusFilter,setStatusFilter]=useState('');
+ const [panel,setPanel]=useState('content');const [kind,setKind]=useState<ContentKind>('news');const [statusFilter,setStatusFilter]=useState('');
  const [item,setItem]=useState<ContentItem|null>(null);const [editLang,setEditLang]=useState<'fr'|'ar'|'en'>('fr');const [preview,setPreview]=useState(false);
  const [site,setSite]=useState<SiteSettings>(defaultSiteSettings);const [rights,setRights]=useState(false);const [uploadConsent,setUploadConsent]=useState(false);const [uploadTarget,setUploadTarget]=useState<'cover'|'media'|'heroImage'|''>('');
  const file=useRef<HTMLInputElement>(null);const [roleUser,setRoleUser]=useState('');const [role,setRole]=useState<EditorialRole>('journalist');

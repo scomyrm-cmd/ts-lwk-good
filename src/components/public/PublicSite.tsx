@@ -779,7 +779,7 @@ export function PublicSite() {
       historySource: "Source historique",
       explore: "Explorer la vie du collège",
       photo: "Des moments d’Anwal",
-      photoIntro: "Des images publiées à propos des activités du collège, conservées chez leurs éditeurs.",
+      photoIntro: "La cour et l’entrée du collège, en trois photographies partagées avec autorisation.",
     },
     ar: {
       kicker: "اسم وتاريخ",
@@ -792,7 +792,7 @@ export function PublicSite() {
       historySource: "مصدر تاريخي",
       explore: "اكتشف حياة المؤسسة",
       photo: "لحظات من أنوال",
-      photoIntro: "صور منشورة عن أنشطة المؤسسة وتبقى مستضافة لدى ناشريها.",
+      photoIntro: "صور لساحة المؤسسة ومدخلها منشورة بإذن.",
     },
     en: {
       kicker: "A NAME, A HISTORY",
@@ -805,7 +805,7 @@ export function PublicSite() {
       historySource: "History source",
       explore: "Explore school life",
       photo: "Moments at Anwal",
-      photoIntro: "Published photographs of school activities, hosted by their original publishers.",
+      photoIntro: "Three photographs of the school courtyard and entrance, shared with permission.",
     },
   }[lang];
   const identitySection = () => (
